@@ -13,6 +13,8 @@ const PORT = 5174;
 export default defineConfig({
   testDir: ".",
   testMatch: /.*\.spec\.ts/,
+  // audit.spec.ts proves open findings and fails on purpose: run it with `npm run test:audit:e2e`
+  testIgnore: /audit\.spec\.ts/,
   timeout: 90_000,
   expect: { timeout: 10_000 },
   workers: 1,
