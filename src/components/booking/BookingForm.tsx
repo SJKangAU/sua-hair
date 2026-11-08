@@ -36,7 +36,7 @@ import StepIndicator from "./StepIndicator";
 import ServiceStep from "./ServiceStep";
 import HairStep from "./HairStep";
 import useHairOptions from "../../hooks/useHairOptions";
-import { checkHairAnswers, hairPartProblem, visibleQuestions, type HairAnswersInput } from "../../lib/hairProfile";
+import { checkHairAnswers, hairPartProblem, serviceKindsOf, visibleQuestions, type HairAnswersInput } from "../../lib/hairProfile";
 import StylistDateStep from "./StylistDateStep";
 import DetailsStep from "./DetailsStep";
 import BookingSummarySheet from "./BookingSummarySheet";
@@ -165,9 +165,11 @@ const BookingForm = () => {
   // "Your hair" is one step shown as one screen per section (1.5 = Current hair, 1.75 = Desired
   // hair); a section the owner has hidden every question of is skipped
   const asksHair = selectedServices.some((s) => s.askHairDetails === true);
-  const hairParts = hairConfig.sections.filter((s) => visibleQuestions(s).length > 0);
+  // the kinds of service chosen (colour, perm) decide which hair questions are asked
+  const hairKinds = serviceKindsOf(selectedServices.map((s) => s.category));
+  const hairParts = hairConfig.sections.filter((s) => visibleQuestions(s, hairKinds).length > 0);
   const hairNeeded = asksHair && hairParts.length > 0;
-  const hairChecked = checkHairAnswers(hair, hairConfig);
+  const hairChecked = checkHairAnswers(hair, hairConfig, hairKinds);
   const hairPartIndex = step === 1.5 ? 0 : step === 1.75 ? 1 : -1;
   const lastHairStep = hairParts.length > 1 ? 1.75 : 1.5;
   // the problem with THIS screen's answers; on the last screen, with any
@@ -175,8 +177,8 @@ const BookingForm = () => {
     hairPartIndex < 0
       ? null
       : hairPartIndex === hairParts.length - 1
-        ? (hairChecked.ok ? null : hairPartProblem(hairParts[hairPartIndex], hair) ?? hairChecked.problem)
-        : hairPartProblem(hairParts[hairPartIndex], hair);
+        ? (hairChecked.ok ? null : hairPartProblem(hairParts[hairPartIndex], hair, hairKinds) ?? hairChecked.problem)
+        : hairPartProblem(hairParts[hairPartIndex], hair, hairKinds);
   const stepAfterServices = hairNeeded ? 1.5 : 2;
   const stepAfterHair = step === 1.5 && hairParts.length > 1 ? 1.75 : 2;
   const stepBefore = (n: number) => (n === 2 ? (hairNeeded ? lastHairStep : 1) : n === 1.75 ? 1.5 : n === 1.5 ? 1 : n - 1);
@@ -384,11 +386,11 @@ const BookingForm = () => {
           {hairPartIndex >= 0 && hairParts[hairPartIndex] && (
             <HairStep
               sections={[hairParts[hairPartIndex]]}
+              kinds={hairKinds}
               partIndex={hairPartIndex}
               partCount={hairParts.length}
               value={hair}
               onChange={setHair}
-              problem={hairProblem}
             />
           )}
 
@@ -470,12 +472,20 @@ const BookingForm = () => {
         className="bk-nav-bar"
         style={{
           display: "flex",
+          flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "center",
+          rowGap: "0.5rem",
           borderTop: "1px solid var(--border)",
           marginTop: "0.5rem",
         }}
       >
+        {/* why Continue is off, right above the button, where it is seen (stays on screen on a phone) */}
+        {hairPartIndex >= 0 && hairProblem && (
+          <p data-testid="hair-hint" role="status" style={{ flexBasis: "100%", margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            {hairProblem}
+          </p>
+        )}
         {/* Back button */}
         {step > 1 ? (
           <button

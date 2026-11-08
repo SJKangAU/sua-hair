@@ -66,7 +66,7 @@ const HairVisualView = ({ visual, size = 44, title }: Props) => {
   if (visual.kind === "text") {
     return (
       <span
-        style={{ ...box, display: "inline-flex", alignItems: "center", justifyContent: "center", border: "1.5px solid var(--border-strong)", borderRadius: 8, fontSize: size > 36 ? "0.7rem" : "0.6rem", fontWeight: 600, color: "var(--ink)", textAlign: "center", lineHeight: 1.1, padding: 2, overflow: "hidden" }}
+        style={{ ...box, width: "auto", minWidth: size, display: "inline-flex", alignItems: "center", justifyContent: "center", border: "1.5px solid var(--border-strong)", borderRadius: 8, fontSize: size > 36 ? "0.7rem" : "0.6rem", fontWeight: 600, color: "var(--ink)", textAlign: "center", lineHeight: 1.1, padding: "2px 6px", whiteSpace: "nowrap", boxSizing: "border-box" }}
       >
         {visual.text}
       </span>

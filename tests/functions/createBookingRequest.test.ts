@@ -262,6 +262,83 @@ describe("services that ask about the client's hair (Your hair)", () => {
     expect(err.message).toMatch(/hair/i);
     expect((await book(request({ stylistId: "yuto", serviceIds: ["mens-cut", "beard-trim"], hair }))).status).toBe("pending");
   });
+
+  describe("the rules the owner can set (exclusive answers, call flags and questions per kind of service)", () => {
+    const asCategory = (category: string) => db.doc("services/mens-cut").update({ category, askHairDetails: true });
+    const saveConfig = async (edit: (c: import("../../src/lib/hairProfile").HairConfig) => void) => {
+      const { DEFAULT_HAIR_CONFIG } = await import("../../src/lib/hairProfile");
+      const config = structuredClone(DEFAULT_HAIR_CONFIG);
+      edit(config);
+      await db.doc("salonSettings/hairOptions").set({ config });
+    };
+    const question = (c: import("../../src/lib/hairProfile").HairConfig, id: string) =>
+      c.sections.flatMap((s) => s.questions).find((x) => x.id === id)!;
+
+    it("refuses 'never coloured' chosen together with another answer", async () => {
+      await asCategory("colour");
+      const err = await refusal(request({ stylistId: "steve", hair: { ...hair, current: { picks: { history: ["never", "bleached"] } } } }));
+      expect(err.code).toBe("invalid");
+      expect(err.message).toMatch(/Never coloured or treated/);
+      expect(await count("bookings")).toBe(0);
+    });
+
+    it("flags 'not sure' for a call", async () => {
+      await asCategory("colour");
+      const res = await book(request({ stylistId: "steve", hair: { ...hair, current: { picks: { history: ["not-sure"] } } } }));
+      expect((await stored(res.bookingId)).hair.callFlagged).toBe(true);
+    });
+
+    it("counts a call flag only for the kinds of service it is set for", async () => {
+      await saveConfig((c) => { question(c, "history").options.find((o) => o.id === "bleached")!.callFor = ["perm"]; });
+      const bleached = { ...hair, current: { picks: { history: ["bleached"] } } };
+      await asCategory("colour");
+      const forColour = await book(request({ stylistId: "steve", hair: bleached }));
+      expect((await stored(forColour.bookingId)).hair.callFlagged).toBe(false); // the flag is for perms only
+      await resetEmulators();
+      await seedSalon(db);
+      await saveConfig((c) => { question(c, "history").options.find((o) => o.id === "bleached")!.callFor = ["perm"]; });
+      await asCategory("perm");
+      const forPerm = await book(request({ stylistId: "steve", hair: bleached }));
+      expect((await stored(forPerm.bookingId)).hair.callFlagged).toBe(true);
+    });
+
+    it("does not ask, require or keep an answer to a question that is not for the booked kind of service", async () => {
+      await saveConfig((c) => { question(c, "colour-want").required = true; });
+      await asCategory("perm"); // colour-want is for colour only
+      const res = await book(request({ stylistId: "steve", hair: { current: { picks: { history: ["never"] } }, desired: { picks: { "colour-want": ["blonde"] } } } }));
+      expect(JSON.stringify((await stored(res.bookingId)).hair)).not.toMatch(/Blonde|Colour family/);
+      await resetEmulators();
+      await seedSalon(db);
+      await saveConfig((c) => { question(c, "colour-want").required = true; });
+      await asCategory("colour");
+      const err = await refusal(request({ stylistId: "steve", hair: { current: { picks: { history: ["never"] } } } }));
+      expect(err.message).toMatch(/Colour family/);
+    });
+
+    it("accepts an answer from a shared list ('colour now' uses the colour family list)", async () => {
+      await asCategory("colour");
+      const res = await book(request({ stylistId: "steve", hair: { ...hair, current: { picks: { history: ["coloured"], "colour-now": ["ash"] } } } }));
+      expect(JSON.stringify((await stored(res.bookingId)).hair.sections[0].items)).toContain("Ash");
+    });
+
+    it("stores 'help me decide' as advice for the call, not as a call flag", async () => {
+      await asCategory("colour");
+      const res = await book(request({ stylistId: "steve", hair: { ...hair, desired: { picks: { "colour-want": ["help-decide"] } } } }));
+      const b = await stored(res.bookingId);
+      expect(b.hair.needsAdvice).toBe(true);
+      expect(b.hair.callFlagged).toBe(false);
+    });
+
+    it("stores the option ids on the booking so Manage can count how often an option was used", async () => {
+      await asCategory("colour");
+      const res = await book(request({ stylistId: "steve", hair: { ...hair, current: { picks: { history: ["bleached"], length: ["long"] } } } }));
+      const b = await stored(res.bookingId);
+      expect(b.hairPicks).toEqual(expect.arrayContaining(["history/bleached", "length/long", "colour-want/blonde"]));
+      expect(b.hair.sections[0].items[0]).toMatchObject({ questionId: "history", answers: [{ id: "bleached" }] });
+      // and they stay out of the public availability data
+      expect(JSON.stringify(await db.collection("slotBlocks").get().then((s) => s.docs.map((d) => d.data())))).not.toMatch(/hairPicks|history\/bleached/);
+    });
+  });
 });
 
 describe("a valid request", () => {

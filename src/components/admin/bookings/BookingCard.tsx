@@ -16,6 +16,7 @@ import type { Booking, BookingStatus } from "../../../types";
 import { MOBILE_BREAKPOINT } from "../../../lib/breakpoints";
 import { formatMobile } from "../../../lib/phoneSearch";
 import { fromPrice } from "../../../lib/priceLabel";
+import { hairOneLine } from "../../../lib/hairProfile";
 import useStylistColors from "../../../hooks/useStylistColors";
 
 // Inline styles can't express media queries, so the grid layout lives in a
@@ -182,6 +183,20 @@ const BookingCard = ({
             <p data-testid="move-request" style={{ fontSize: "0.78rem", fontWeight: 600, margin: "0.2rem 0 0" }}>
               Request to move a booking (now {booking.replacesSummary})
             </p>
+          )}
+          {booking.hair && (
+            <p data-testid="booking-hair-line" title={hairOneLine(booking.hair, 200)} style={{ color: "var(--ink-muted)", fontSize: "0.78rem", margin: "0.15rem 0 0", overflowWrap: "anywhere" }}>
+              {hairOneLine(booking.hair)}
+            </p>
+          )}
+          {booking.hair?.callFlagged && (booking.status === "pending" || booking.status === "confirmed") && !booking.needsConsultation && (
+            <span
+              data-testid="call-advised"
+              title="An answer about their hair suggests phoning them to confirm the details before the appointment"
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 4, padding: "1px 8px", border: "1px solid var(--ink)", borderRadius: 999, fontSize: "var(--text-xs)", fontWeight: 600 }}
+            >
+              <Phone size={11} aria-hidden="true" /> Call advised
+            </span>
           )}
           {booking.needsConsultation && booking.status === "pending" && (
             <span

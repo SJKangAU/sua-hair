@@ -41,6 +41,7 @@ import {
   minutesToTimeString,
 } from "../../../lib/scheduling";
 import type { Booking } from "../../../types";
+import { hairOneLine } from "../../../lib/hairProfile";
 
 export interface RestBand {
   topPx: number;
@@ -455,6 +456,25 @@ const TimelineBlock = ({
         >
           {booking.serviceName}
         </p>
+
+        {booking.hair && (
+          <p
+            data-testid="timeline-hair-line"
+            title={`${booking.hair.callFlagged ? "Call advised. " : ""}${hairOneLine(booking.hair, 200)}`}
+            style={{
+              margin: 0,
+              fontSize: "var(--text-xs)",
+              color: subColor,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              lineHeight: 1.3,
+            }}
+          >
+            {booking.hair.callFlagged ? "☎ " : ""}
+            {hairOneLine(booking.hair)}
+          </p>
+        )}
 
         {isArrived && (
           <span

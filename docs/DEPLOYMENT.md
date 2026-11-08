@@ -260,6 +260,16 @@ Since the section above, **no rule or index changed** (checked with `git diff 35
 6. **Check as the owner:** book a service that asks about hair from your phone: the Your Hair step appears; the booking's drawer shows "Their hair"; a picture you upload in Manage shows on the booking page.
 7. *Rollback:* redeploy the previous functions and app; bookings keep the `hair` field. Remove the pictures by deleting the `site-images/` files in the console.
 
+## Hair options Phase A (exclusive answers, call flags per service, questions per service, preview): what to add
+
+No rule or index changed: `salonSettings/hairOptions` keeps its owner-write, public-read rule, and the "how many bookings used this" count in Manage uses single-field `array-contains` queries on `bookings.hairPicks`, which Firestore indexes automatically.
+
+1. **Functions before the app.** The booking function now enforces the new rules (a "Never coloured" answer chosen with another is refused, questions are asked per kind of service, the call flag depends on the service) and stores `hairPicks`. The old functions would accept answers the new form does not offer, and would not store `hairPicks`.
+2. **Your saved options are not changed.** If you have already saved options in Manage, they keep working exactly as before (no stand-alone answers, no per-service flags). Open Manage, Hair options: a box offers "Add the new suggested questions" (last colour or bleach, salon or home colour, other treatments, current texture). It adds only what is missing and changes nothing you have. To get "Not sure" flagged, "Never coloured" and "Not sure" standing alone, and the shared colour list, edit those answers yourself or use "Reset to the original set" (this replaces your wording; save afterwards).
+3. **Category matters.** Which questions a service gets depends on its category in Manage: **colour** services are asked the colour questions, **perm** services the texture questions, anything else only the questions for every service.
+4. **Check as the owner:** book a colour service and a perm from your phone, confirm the right questions appear, then open Manage, Hair options, Preview as customer.
+5. *Rollback:* redeploy the previous functions and app. Bookings keep their answers; `hairPicks` is simply ignored.
+
 ## Everything else to know
 
 - The 24-hour hold is `SALON_CONFIG.pendingHoldHours` in `src/lib/config.ts` (and `maxPendingPerPhone: 2`). The release job runs every 15 minutes, so a request is released between 24:00 and 24:15 after it was made.

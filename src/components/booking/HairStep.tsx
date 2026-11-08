@@ -8,22 +8,24 @@
 import HairVisualView from "../hair/HairVisualView";
 import {
   MAX_HAIR_NOTES,
+  togglePick,
   visibleQuestions,
   type HairAnswersInput,
   type HairQuestion,
   type HairSection,
+  type HairServiceKind,
 } from "../../lib/hairProfile";
 
 interface Props {
   /** the sections to show on this screen (one at a time: Current hair, then Desired hair) */
   sections: HairSection[];
+  /** the kinds of service being booked: only the questions asked for them are shown */
+  kinds: readonly HairServiceKind[];
   /** which screen this is, for "Part 1 of 2" (0-based) and how many there are */
   partIndex: number;
   partCount: number;
   value: HairAnswersInput;
   onChange: (next: HairAnswersInput) => void;
-  /** why Continue is off, shown under the questions ("Choose your hair history to continue.") */
-  problem: string | null;
 }
 
 // Columns that fill the rows evenly, so a question never leaves one tile alone on its last row:
@@ -33,16 +35,9 @@ const columnsFor = (n: number): number => (n === 4 ? 2 : Math.min(Math.max(n, 2)
 const picksOf = (value: HairAnswersInput, id: HairSection["id"], q: string): string[] =>
   value[id]?.picks?.[q] ?? [];
 
-const HairStep = ({ sections, partIndex, partCount, value, onChange, problem }: Props) => {
+const HairStep = ({ sections, kinds, partIndex, partCount, value, onChange }: Props) => {
   const toggle = (section: HairSection, q: HairQuestion, optionId: string) => {
-    const current = picksOf(value, section.id, q.id);
-    const next = q.multi
-      ? current.includes(optionId)
-        ? current.filter((x) => x !== optionId)
-        : [...current, optionId]
-      : current.includes(optionId)
-        ? []
-        : [optionId];
+    const next = togglePick(q, picksOf(value, section.id, q.id), optionId);
     onChange({
       ...value,
       [section.id]: { ...value[section.id], picks: { ...value[section.id]?.picks, [q.id]: next } },
@@ -72,7 +67,7 @@ const HairStep = ({ sections, partIndex, partCount, value, onChange, problem }: 
       </p>
 
       {sections.map((section) => {
-        const questions = visibleQuestions(section);
+        const questions = visibleQuestions(section, kinds);
         if (questions.length === 0) return null;
         return (
           <section
@@ -110,9 +105,17 @@ const HairStep = ({ sections, partIndex, partCount, value, onChange, problem }: 
                     <span style={{ fontWeight: 400, color: "var(--grey-muted)" }}> · choose all that apply</span>
                   )}
                 </legend>
+                {q.help && (
+                  <p data-testid={`hair-help-${q.id}`} style={{ margin: "0 0 0.5rem", fontSize: "var(--text-xs)", color: "var(--grey-muted)" }}>
+                    {q.help}
+                  </p>
+                )}
                 <div style={{ display: "grid", gridTemplateColumns: `repeat(${columnsFor(q.options.length)}, minmax(0, 1fr))`, gap: "0.5rem" }}>
-                  {q.options.map((o) => {
+                  {q.options.map((o, oi) => {
                     const on = picksOf(value, section.id, q.id).includes(o.id);
+                    const cols = columnsFor(q.options.length);
+                    // a tile that would sit alone on the last row takes the whole row instead
+                    const alone = oi === q.options.length - 1 && q.options.length > 1 && q.options.length % cols === 1;
                     return (
                       <button
                         key={o.id}
@@ -129,6 +132,7 @@ const HairStep = ({ sections, partIndex, partCount, value, onChange, problem }: 
                           borderRadius: 10,
                           cursor: "pointer",
                           fontFamily: "var(--font-body)",
+                          gridColumn: alone ? "1 / -1" : undefined,
                           background: on ? "var(--ink)" : "var(--surface)",
                           color: on ? "var(--surface)" : "var(--ink)",
                           border: `1.5px solid ${on ? "var(--ink)" : "var(--border-strong)"}`,
@@ -180,12 +184,6 @@ const HairStep = ({ sections, partIndex, partCount, value, onChange, problem }: 
           </section>
         );
       })}
-
-      {problem && (
-        <p data-testid="hair-hint" role="status" style={{ margin: "0 0 0.5rem", fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
-          {problem}
-        </p>
-      )}
     </div>
   );
 };

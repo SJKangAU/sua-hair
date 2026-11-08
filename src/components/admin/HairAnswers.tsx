@@ -29,6 +29,7 @@ const HairAnswers = ({ hair, compact = false }: Props) => {
                 <span key={a.label} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 500 }}>
                   <HairVisualView visual={a.visual} size={size} />
                   {a.label}
+                  {a.decide && <em data-testid="hair-decide-prompt" style={{ fontWeight: 700 }}> (talk it through)</em>}
                 </span>
               ))}
             </div>

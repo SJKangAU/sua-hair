@@ -42,7 +42,7 @@ import {
   combinePhases,
   phaseTotals,
 } from "../../src/lib/bookingPhases";
-import { checkHairAnswers, hairConfigProblem, DEFAULT_HAIR_CONFIG, type HairConfig, type HairSnapshot } from "../../src/lib/hairProfile";
+import { checkHairAnswers, hairConfigProblem, serviceKindsOf, DEFAULT_HAIR_CONFIG, type HairConfig, type HairSnapshot } from "../../src/lib/hairProfile";
 import { checkConsultation, consultationSummary, needsConsultation, type Consultation } from "../../src/lib/consultation";
 import { phaseWriteFields } from "../../src/lib/phaseFields";
 import { toSlotBlock } from "../../src/lib/slotBlockData";
@@ -457,10 +457,17 @@ export const createBookingRequestCore = async (
   // A service that asks about the client's hair is booked only with those answers. They are
   // re-checked against the owner's CURRENT options and stored as a snapshot of the labels.
   let hair: HairSnapshot | undefined;
+  let hairPicks: string[] | undefined; // "question/option" ids, so Manage can count how often an option was used
   if (!options.replaces && services.some((s) => s.askHairDetails === true)) {
-    const checked = checkHairAnswers(input.hair, await loadHairConfig(db));
+    // the kinds of service being booked decide which questions are asked and which call flags count
+    const checked = checkHairAnswers(
+      input.hair,
+      await loadHairConfig(db),
+      serviceKindsOf(services.map((s) => (s as { category?: string }).category ?? "")),
+    );
     if (!checked.ok) throw new CommandError("invalid", checked.problem);
     hair = checked.value;
+    hairPicks = checked.picks;
   }
   const phases: Phase[] = combinePhases(services);
   const totals = phaseTotals(phases);
@@ -641,7 +648,7 @@ export const createBookingRequestCore = async (
         ...(consultationNeeded && input.consultation
           ? { needsConsultation: true, consultation: input.consultation }
           : {}),
-        ...(hair ? { hair } : {}),
+        ...(hair ? { hair, ...(hairPicks?.length ? { hairPicks } : {}) } : {}),
         consentGivenAt: iso(ctx.now),
         createdAt: iso(ctx.now),
         ...(autoConfirm
