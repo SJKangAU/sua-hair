@@ -36,7 +36,7 @@ import StepIndicator from "./StepIndicator";
 import ServiceStep from "./ServiceStep";
 import HairStep from "./HairStep";
 import useHairOptions from "../../hooks/useHairOptions";
-import { checkHairAnswers, type HairAnswersInput } from "../../lib/hairProfile";
+import { checkHairAnswers, hairPartProblem, visibleQuestions, type HairAnswersInput } from "../../lib/hairProfile";
 import StylistDateStep from "./StylistDateStep";
 import DetailsStep from "./DetailsStep";
 import BookingSummarySheet from "./BookingSummarySheet";
@@ -61,6 +61,16 @@ const ANIM_CSS = `
   @media (max-width: 420px) {
     .bk-step-pad { padding: 1.5rem 1.125rem 0.5rem; }
     .bk-nav-bar  { padding: 1rem 1.125rem; }
+  }
+  /* On a phone the Back / Continue bar stays on screen, so a long step never hides it */
+  @media (max-width: 640px) {
+    .bk-nav-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: var(--surface);
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
   }
 `;
 
@@ -152,11 +162,24 @@ const BookingForm = () => {
   // exactly as they always did; a service with a return phase runs end to end
   const consultationNeeded = needsConsultation(selectedServices);
   const consultationChecked = checkConsultation(consultation);
-  const hairNeeded = selectedServices.some((s) => s.askHairDetails === true);
+  // "Your hair" is one step shown as one screen per section (1.5 = Current hair, 1.75 = Desired
+  // hair); a section the owner has hidden every question of is skipped
+  const asksHair = selectedServices.some((s) => s.askHairDetails === true);
+  const hairParts = hairConfig.sections.filter((s) => visibleQuestions(s).length > 0);
+  const hairNeeded = asksHair && hairParts.length > 0;
   const hairChecked = checkHairAnswers(hair, hairConfig);
-  // the step before and after the one being shown ("Your hair" sits between Services and Date)
+  const hairPartIndex = step === 1.5 ? 0 : step === 1.75 ? 1 : -1;
+  const lastHairStep = hairParts.length > 1 ? 1.75 : 1.5;
+  // the problem with THIS screen's answers; on the last screen, with any
+  const hairProblem =
+    hairPartIndex < 0
+      ? null
+      : hairPartIndex === hairParts.length - 1
+        ? (hairChecked.ok ? null : hairPartProblem(hairParts[hairPartIndex], hair) ?? hairChecked.problem)
+        : hairPartProblem(hairParts[hairPartIndex], hair);
   const stepAfterServices = hairNeeded ? 1.5 : 2;
-  const stepBefore = (n: number) => (n === 2 ? (hairNeeded ? 1.5 : 1) : n === 1.5 ? 1 : n - 1);
+  const stepAfterHair = step === 1.5 && hairParts.length > 1 ? 1.75 : 2;
+  const stepBefore = (n: number) => (n === 2 ? (hairNeeded ? lastHairStep : 1) : n === 1.75 ? 1.5 : n === 1.5 ? 1 : n - 1);
   const phases = combinePhases(selectedServices);
   const { totalTime, activeTime: totalActiveTime } = phaseTotals(phases);
 
@@ -242,7 +265,7 @@ const BookingForm = () => {
       setSubmitError(consultationChecked.problem);
       return;
     }
-    if (hairNeeded && !hairChecked.ok) {
+    if (asksHair && !hairChecked.ok) {
       setSubmitError(hairChecked.problem);
       return;
     }
@@ -264,7 +287,7 @@ const BookingForm = () => {
         consent: true,
         ...(marketing ? { marketingConsent: true as const } : {}),
         ...(consultationNeeded && consultationChecked.ok ? { consultation: consultationChecked.value } : {}),
-        ...(hairNeeded ? { hair } : {}),
+        ...(asksHair ? { hair } : {}),
         requestId: requestIdRef.current,
       });
       setReceived({ result, customerName: customerName.trim() });
@@ -358,7 +381,16 @@ const BookingForm = () => {
             />
           )}
 
-          {step === 1.5 && <HairStep config={hairConfig} value={hair} onChange={setHair} />}
+          {hairPartIndex >= 0 && hairParts[hairPartIndex] && (
+            <HairStep
+              sections={[hairParts[hairPartIndex]]}
+              partIndex={hairPartIndex}
+              partCount={hairParts.length}
+              value={hair}
+              onChange={setHair}
+              problem={hairProblem}
+            />
+          )}
 
           {step === 2 && (
             <StylistDateStep
@@ -415,6 +447,24 @@ const BookingForm = () => {
         </div>
       </div>
 
+      {/* Submit failure — inline error (the client flow has no toast provider) */}
+      {submitError && (step === 3 || step === 2 || hairPartIndex >= 0) && (
+        <div
+          style={{
+            margin: "0 1.5rem 1.25rem",
+            padding: "0.75rem 1rem",
+            border: `1.5px solid var(--error)`,
+            borderRadius: "8px",
+            background: "var(--error-bg)",
+            color: "var(--error)",
+            fontSize: "0.82rem",
+            lineHeight: 1.5,
+          }}
+        >
+          {submitError}
+        </div>
+      )}
+
       {/* Navigation bar */}
       <div
         className="bk-nav-bar"
@@ -458,13 +508,13 @@ const BookingForm = () => {
           </button>
         )}
 
-        {step === 1.5 && (
+        {hairPartIndex >= 0 && (
           <button
             className="bk-cta"
             data-testid="hair-continue"
-            onClick={() => hairChecked.ok && goTo(2)}
-            disabled={!hairChecked.ok}
-            style={hairChecked.ok ? PRIMARY_BTN : DISABLED_BTN}
+            onClick={() => !hairProblem && goTo(stepAfterHair)}
+            disabled={hairProblem !== null}
+            style={hairProblem === null ? PRIMARY_BTN : DISABLED_BTN}
           >
             Continue
           </button>
@@ -492,24 +542,6 @@ const BookingForm = () => {
           </button>
         )}
       </div>
-
-      {/* Submit failure — inline error (the client flow has no toast provider) */}
-      {submitError && (step === 3 || step === 2 || step === 1.5) && (
-        <div
-          style={{
-            margin: "0 1.5rem 1.25rem",
-            padding: "0.75rem 1rem",
-            border: `1.5px solid var(--error)`,
-            borderRadius: "8px",
-            background: "var(--error-bg)",
-            color: "var(--error)",
-            fontSize: "0.82rem",
-            lineHeight: 1.5,
-          }}
-        >
-          {submitError}
-        </div>
-      )}
 
       {/* Booking summary sheet */}
       {showSummarySheet && (

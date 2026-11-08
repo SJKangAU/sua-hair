@@ -6,6 +6,7 @@
 // routes and a plain external anchor for the marketing site.
 
 import { Link } from "react-router-dom";
+import { todayString } from "../../lib/dates";
 
 const linkStyle: React.CSSProperties = {
   color: "var(--ink-muted)",
@@ -25,12 +26,12 @@ const SiteFooter = () => {
         letterSpacing: "0.02em",
       }}
     >
-      <p>Sua Hair Studio © 2025 · (03) 9569 0840 · 325 Stephensons Rd, Mount Waverley VIC 3149</p>
+      <p>Sua Hair Studio © {todayString().slice(0, 4)} · (03) 9569 0840 · 325 Stephensons Rd, Mount Waverley VIC 3149</p>
       <p
         style={{
           marginTop: "0.5rem",
           display: "flex",
-          gap: "0.75rem",
+          gap: "0.5rem 1.5rem",
           justifyContent: "center",
           alignItems: "center",
           flexWrap: "wrap",
@@ -39,11 +40,9 @@ const SiteFooter = () => {
         <Link to="/privacy" style={linkStyle}>
           Privacy Policy
         </Link>
-        <span aria-hidden="true">·</span>
         <Link to="/terms" style={linkStyle}>
           Terms of Service
         </Link>
-        <span aria-hidden="true">·</span>
         <a
           href="https://suahair.com.au"
           target="_blank"

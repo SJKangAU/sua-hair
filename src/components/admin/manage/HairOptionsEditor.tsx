@@ -57,6 +57,8 @@ const input: React.CSSProperties = {
   boxSizing: "border-box",
   fontFamily: "inherit",
 };
+// a checkbox and its words on one line, centred, the same everywhere
+const check: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.8rem", whiteSpace: "nowrap" };
 const small: React.CSSProperties = { padding: "0.25rem 0.5rem", fontSize: "0.8rem", cursor: "pointer" };
 
 type Kind = HairVisual["kind"];
@@ -185,13 +187,13 @@ const HairOptionsEditor = ({ onSuccess, onError }: Props) => {
               <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.5rem" }}>
                 <input aria-label="Question" style={{ ...input, fontWeight: 600 }} value={q.label} maxLength={60}
                   onChange={(e) => setDraft((d) => updateQuestion(d, section.id, q.id, { label: e.target.value }))} />
-                <label style={{ fontSize: "0.8rem" }}>
+                <label style={check}>
                   <input type="checkbox" checked={q.multi === true} onChange={(e) => setDraft((d) => updateQuestion(d, section.id, q.id, { multi: e.target.checked }))} /> choose several
                 </label>
-                <label style={{ fontSize: "0.8rem" }}>
+                <label style={check}>
                   <input type="checkbox" checked={q.required === true} onChange={(e) => setDraft((d) => updateQuestion(d, section.id, q.id, { required: e.target.checked }))} /> required
                 </label>
-                <label style={{ fontSize: "0.8rem" }}>
+                <label style={check}>
                   <input type="checkbox" checked={q.hidden === true} onChange={(e) => setDraft((d) => updateQuestion(d, section.id, q.id, { hidden: e.target.checked }))} /> hidden
                 </label>
                 <button type="button" style={small} disabled={qi === 0} aria-label={`Move ${q.label} up`} onClick={() => setDraft((d) => moveQuestion(d, section.id, q.id, -1))}>↑</button>
@@ -207,13 +209,13 @@ const HairOptionsEditor = ({ onSuccess, onError }: Props) => {
                     <input aria-label={`Name of ${o.label}`} style={input} value={o.label} maxLength={60}
                       onChange={(e) => setDraft((d) => updateOption(d, section.id, q.id, o.id, { label: e.target.value }))} />
                     {visualControls(section, q, o)}
-                    <label style={{ fontSize: "0.8rem" }} title="A booking with this answer is flagged for a phone call">
+                    <label style={check} title="A booking with this answer is flagged for a phone call">
                       <input type="checkbox" checked={o.callFlag === true} aria-label={`Needs a call: ${o.label}`}
                         onChange={(e) => setDraft((d) => updateOption(d, section.id, q.id, o.id, { callFlag: e.target.checked }))} /> needs a call
                     </label>
-                    <label style={{ fontSize: "0.8rem" }}>
+                    <label style={check}>
                       <input type="checkbox" checked={o.hidden === true} aria-label={`Hide ${o.label}`}
-                        onChange={(e) => setDraft((d) => updateOption(d, section.id, q.id, o.id, { hidden: e.target.checked }))} /> hide
+                        onChange={(e) => setDraft((d) => updateOption(d, section.id, q.id, o.id, { hidden: e.target.checked }))} /> hidden
                     </label>
                     <button type="button" style={small} disabled={oi === 0} aria-label={`Move ${o.label} up`} onClick={() => setDraft((d) => moveOption(d, section.id, q.id, o.id, -1))}>↑</button>
                     <button type="button" style={small} disabled={oi === q.options.length - 1} aria-label={`Move ${o.label} down`} onClick={() => setDraft((d) => moveOption(d, section.id, q.id, o.id, 1))}>↓</button>

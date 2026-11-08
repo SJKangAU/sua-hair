@@ -57,24 +57,29 @@ async function finishBooking(page: Page): Promise<void> {
   await expect(page.getByTestId("final-price-note")).toHaveText("Final price is confirmed at your appointment.");
 }
 
-test("TC-170 a service that asks about hair adds a Your Hair step, with picture choices, and Continue waits for the required answer", async ({ page }) => {
+test("TC-170 a service that asks about hair adds a Your Hair step: Current hair, then Desired hair, with picture choices; Continue waits for the required answer and says why", async ({ page }) => {
   await chooseServiceAndOpenHairStep(page);
   await expect(page.getByTestId("hair-step")).toBeVisible();
+  // one section per screen
   await expect(page.getByTestId("hair-section-current")).toContainText("Current hair");
-  await expect(page.getByTestId("hair-section-desired")).toContainText("Desired hair");
+  await expect(page.getByTestId("hair-section-desired")).toHaveCount(0);
+  await expect(page.getByText("Part 1 of 2")).toBeVisible();
 
   // the indicator now has four steps
   await expect(page.getByText("Your Hair", { exact: true })).toBeVisible();
 
   // colour swatches and icons are shown
-  await expect(page.getByTestId("hair-section-desired").getByTestId("hair-swatch").first()).toBeVisible();
+  await expect(page.getByTestId("hair-section-current").getByTestId("hair-swatch").first()).toBeVisible();
   await expect(page.getByTestId("hair-section-current").locator("svg").first()).toBeVisible();
 
-  // hair history is required
+  // hair history is required: Continue is off and the page says what to do
   await expect(page.getByTestId("hair-continue")).toBeDisabled();
+  await expect(page.getByTestId("hair-hint")).toHaveText("Choose your hair history to continue.");
+  await expect(page.getByTestId("hair-q-history")).toContainText("(required)");
   await tap(opt(page, "current", "history", "never"));
   await expect(opt(page, "current", "history", "never")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("hair-continue")).toBeEnabled();
+  await expect(page.getByTestId("hair-hint")).toHaveCount(0);
 
   // a single-choice question swaps its answer; a multi-choice one adds
   await tap(opt(page, "current", "length", "short"));
@@ -85,7 +90,22 @@ test("TC-170 a service that asks about hair adds a Your Hair step, with picture 
   await expect(opt(page, "current", "history", "never")).toHaveAttribute("aria-pressed", "true");
   await expect(opt(page, "current", "history", "permed")).toHaveAttribute("aria-pressed", "true");
 
-  // Back returns to the services
+  // a question of three options fills one row; six options make two rows of three (no lone tile)
+  const cols = (id: string) =>
+    page.getByTestId(`hair-q-${id}`).locator("div").first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(await cols("length")).toBe(3);
+  expect(await cols("history")).toBe(3);
+
+  // Continue goes to Desired hair; Back keeps the answers
+  await tap(page.getByTestId("hair-continue"));
+  await expect(page.getByTestId("hair-section-desired")).toContainText("Desired hair");
+  await expect(page.getByTestId("hair-section-current")).toHaveCount(0);
+  await expect(page.getByText("Part 2 of 2")).toBeVisible();
+  await expect(page.getByTestId("hair-continue")).toBeEnabled(); // nothing required here
+  await tap(page.getByRole("button", { name: "← Back" }));
+  await expect(opt(page, "current", "history", "permed")).toHaveAttribute("aria-pressed", "true");
+
+  // Back again returns to the services
   await tap(page.getByRole("button", { name: "← Back" }));
   await expect(page.getByRole("heading", { name: "Select Services" })).toBeVisible();
 });
@@ -101,6 +121,7 @@ test("TC-172 the answers are stored as labels, kept off the public data, and the
   await chooseServiceAndOpenHairStep(page);
   await tap(opt(page, "current", "history", "bleached"));
   await tap(opt(page, "current", "colour-now", "now-blonde"));
+  await tap(page.getByTestId("hair-continue"));
   await tap(opt(page, "desired", "colour-want", "ash"));
   await tap(opt(page, "desired", "texture", "light-wave"));
   await page.getByTestId("hair-notes-desired").fill("Cool and soft, not purple");
@@ -159,10 +180,10 @@ test("TC-173 the owner edits the hair options in Manage and customers see the ch
   await expect(opt(page, "current", "length", "short")).toContainText("Above the shoulder");
   await expect(opt(page, "current", "condition", "dry")).toHaveCount(0);
   await expect(opt(page, "current", "condition", "healthy")).toBeVisible();
-  await expect(opt(page, "desired", "colour-want", "rose-gold")).toContainText("Rose gold");
-
   // and the newly flagged answer raises the call advice on the booking
   await tap(opt(page, "current", "history", "not-sure"));
+  await tap(page.getByTestId("hair-continue"));
+  await expect(opt(page, "desired", "colour-want", "rose-gold")).toContainText("Rose gold");
   await tap(page.getByTestId("hair-continue"));
   await finishBooking(page);
   expect((await readCollection("bookings"))[0].hair.callFlagged).toBe(true);
@@ -204,4 +225,43 @@ test("TC-175 the owner uploads a picture for a service (to Storage) and customer
   // the picture really loads from Storage
   await expect.poll(() => art.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   await owner.context().close();
+});
+
+test("TC-176 the first category is open when the page loads, the footer shows this year, and a phone keeps Back / Continue on screen", async ({ browser }) => {
+  const ctx = await browser.newContext({
+    baseURL: "http://127.0.0.1:5174",
+    locale: "en-AU",
+    timezoneId: "Australia/Melbourne",
+    viewport: { width: 390, height: 700 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  // no cached copy on a first visit: the services arrive late, and the first category still opens
+  const header = (name: string) => page.getByRole("button", { name }).and(page.locator("[aria-expanded]"));
+  await expect(header("Haircuts")).toHaveAttribute("aria-expanded", "true");
+  await expect(header("Colour")).toHaveAttribute("aria-expanded", "false");
+  // a tap still opens and closes them
+  await tap(header("Colour"));
+  await expect(header("Colour")).toHaveAttribute("aria-expanded", "true");
+  await tap(header("Haircuts"));
+  await expect(header("Haircuts")).toHaveAttribute("aria-expanded", "false");
+
+  // the footer carries the current year (the salon's clock)
+  const year = new Date().toLocaleDateString("en-AU", { year: "numeric", timeZone: "Australia/Melbourne" });
+  await expect(page.locator("footer")).toContainText(`\u00a9 ${year}`);
+
+  // a service that asks about hair makes a long screen; Continue stays in view on a phone
+  await updateService("ladies-cut", { askHairDetails: true });
+  await page.reload();
+  await tap(page.getByRole("button", { name: /Ladies Cut/ }).first());
+  await tap(page.getByRole("button", { name: "Continue" }));
+  await expect(page.getByTestId("hair-step")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const cont = await page.getByTestId("hair-continue").boundingBox();
+  expect(cont).not.toBeNull();
+  expect(cont!.y + cont!.height).toBeLessThanOrEqual(700); // inside the window while at the top of a long page
+  // the header is shorter on a phone: the form card starts sooner
+  const card = await page.locator("main").boundingBox();
+  expect(card!.y).toBeLessThan(260);
+  await ctx.close();
 });

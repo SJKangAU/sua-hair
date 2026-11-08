@@ -3,7 +3,7 @@
 // label snapshot, with the call flag worked out. Unknown or hidden options are refused.
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_HAIR_CONFIG, checkHairAnswers, hairConfigProblem, hairSummary, slugId, visibleQuestions,
+  DEFAULT_HAIR_CONFIG, checkHairAnswers, hairConfigProblem, hairPartProblem, hairSummary, slugId, visibleQuestions,
   type HairConfig,
 } from "../../src/lib/hairProfile";
 
@@ -136,5 +136,24 @@ describe("slugId", () => {
     expect(slugId("Rose Gold!", [])).toBe("rose-gold");
     expect(slugId("Rose Gold", ["rose-gold"])).toBe("rose-gold-2");
     expect(slugId("???", [])).toBe("option");
+  });
+});
+
+describe("hairPartProblem (what keeps Continue off on one screen)", () => {
+  const current = DEFAULT_HAIR_CONFIG.sections[0];
+  const desired = DEFAULT_HAIR_CONFIG.sections[1];
+  it("names the first required question that has no answer", () => {
+    expect(hairPartProblem(current, {})).toBe("Choose your hair history to continue.");
+    expect(hairPartProblem(current, { current: { picks: { history: [] } } })).toBe("Choose your hair history to continue.");
+  });
+  it("is null once it is answered, and for a section with nothing required", () => {
+    expect(hairPartProblem(current, { current: { picks: { history: ["never"] } } })).toBeNull();
+    expect(hairPartProblem(desired, {})).toBeNull();
+  });
+  it("ignores a hidden required question and a pick that is not offered", () => {
+    const c = clone();
+    c.sections[0].questions[0].hidden = true;
+    expect(hairPartProblem(c.sections[0], {})).toBeNull();
+    expect(hairPartProblem(current, { current: { picks: { history: ["nope"] } } })).not.toBeNull();
   });
 });

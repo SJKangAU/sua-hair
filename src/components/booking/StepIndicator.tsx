@@ -4,7 +4,7 @@
 // Connecting lines fill as steps complete.
 
 interface Props {
-  /** 1 Services, 1.5 Your hair (only when withHair), 2 Date & Stylist, 3 Your Details */
+  /** 1 Services, 1.5 and 1.75 Your hair (only when withHair), 2 Date & Stylist, 3 Your Details */
   currentStep: number;
   /** a chosen service asks about the hair, so a "Your Hair" step sits after Services */
   withHair?: boolean;
@@ -25,7 +25,7 @@ const LABEL_CSS = `
 const StepIndicator = ({ currentStep, withHair = false }: Props) => {
   const STEPS = withHair ? HAIR_STEPS : BASE_STEPS;
   // position in the list (1-based): with the hair step, 1.5 is second and later steps shift by one
-  const position = withHair ? (currentStep === 1 ? 1 : currentStep === 1.5 ? 2 : currentStep + 1) : currentStep;
+  const position = withHair ? (currentStep === 1 ? 1 : currentStep < 2 ? 2 : currentStep + 1) : currentStep;
   return (
     <div
       style={{

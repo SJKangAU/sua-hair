@@ -10,21 +10,30 @@ import {
   MAX_HAIR_NOTES,
   visibleQuestions,
   type HairAnswersInput,
-  type HairConfig,
   type HairQuestion,
   type HairSection,
 } from "../../lib/hairProfile";
 
 interface Props {
-  config: HairConfig;
+  /** the sections to show on this screen (one at a time: Current hair, then Desired hair) */
+  sections: HairSection[];
+  /** which screen this is, for "Part 1 of 2" (0-based) and how many there are */
+  partIndex: number;
+  partCount: number;
   value: HairAnswersInput;
   onChange: (next: HairAnswersInput) => void;
+  /** why Continue is off, shown under the questions ("Choose your hair history to continue.") */
+  problem: string | null;
 }
+
+// Columns that fill the rows evenly, so a question never leaves one tile alone on its last row:
+// 2 or 3 options in one row, 4 as two by two, more as threes
+const columnsFor = (n: number): number => (n === 4 ? 2 : Math.min(Math.max(n, 2), 3));
 
 const picksOf = (value: HairAnswersInput, id: HairSection["id"], q: string): string[] =>
   value[id]?.picks?.[q] ?? [];
 
-const HairStep = ({ config, value, onChange }: Props) => {
+const HairStep = ({ sections, partIndex, partCount, value, onChange, problem }: Props) => {
   const toggle = (section: HairSection, q: HairQuestion, optionId: string) => {
     const current = picksOf(value, section.id, q.id);
     const next = q.multi
@@ -58,10 +67,11 @@ const HairStep = ({ config, value, onChange }: Props) => {
         Your hair
       </h2>
       <p style={{ fontSize: "var(--text-sm)", color: "var(--grey-muted)", margin: "0 0 1.5rem" }}>
+        {partCount > 1 ? `Part ${partIndex + 1} of ${partCount}. ` : ""}
         Tell us what your hair is like now and what you would like. Your stylist uses this to prepare.
       </p>
 
-      {config.sections.map((section) => {
+      {sections.map((section) => {
         const questions = visibleQuestions(section);
         if (questions.length === 0) return null;
         return (
@@ -92,7 +102,7 @@ const HairStep = ({ config, value, onChange }: Props) => {
                 >
                   {q.label}
                   {q.required ? (
-                    <span aria-hidden="true"> *</span>
+                    <span style={{ fontWeight: 400, color: "var(--grey-muted)" }}> (required)</span>
                   ) : (
                     <span style={{ fontWeight: 400, color: "var(--grey-muted)" }}> (optional)</span>
                   )}
@@ -100,7 +110,7 @@ const HairStep = ({ config, value, onChange }: Props) => {
                     <span style={{ fontWeight: 400, color: "var(--grey-muted)" }}> · choose all that apply</span>
                   )}
                 </legend>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: "0.5rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${columnsFor(q.options.length)}, minmax(0, 1fr))`, gap: "0.5rem" }}>
                   {q.options.map((o) => {
                     const on = picksOf(value, section.id, q.id).includes(o.id);
                     return (
@@ -170,6 +180,12 @@ const HairStep = ({ config, value, onChange }: Props) => {
           </section>
         );
       })}
+
+      {problem && (
+        <p data-testid="hair-hint" role="status" style={{ margin: "0 0 0.5rem", fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+          {problem}
+        </p>
+      )}
     </div>
   );
 };

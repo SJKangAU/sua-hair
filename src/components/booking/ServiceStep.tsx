@@ -78,17 +78,14 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
     grouped[s.category].push(s);
   });
 
-  const [expanded, setExpanded] = useState<Set<string>>(
-    new Set(categories.length > 0 ? [categories[0]] : []),
-  );
+  // Which categories are open: the first by default, whenever the services arrive (they can
+  // come after the first paint, with no cached copy on a first visit), and the customer's own
+  // taps win over that default
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const isOpenCat = (cat: string) => picked[cat] ?? cat === categories[0];
 
   const toggleCategory = (cat: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(cat)) next.delete(cat);
-      else next.add(cat);
-      return next;
-    });
+    setPicked((prev) => ({ ...prev, [cat]: !(prev[cat] ?? cat === categories[0]) }));
   };
 
   const selectedServices = services.filter((s) => selectedIds.includes(s.id));
@@ -133,7 +130,7 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
       {/* Category accordion */}
       <div>
         {categories.map((cat) => {
-          const isOpen = expanded.has(cat);
+          const isOpen = isOpenCat(cat);
           const catServices = grouped[cat];
 
           return (

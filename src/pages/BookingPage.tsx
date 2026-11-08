@@ -13,6 +13,15 @@ import { ClosuresBanner, HoursLine } from "../components/booking/OpeningHoursNot
 import SiteFooter from "../components/legal/SiteFooter";
 import { SalonDataProvider } from "../context/SalonDataProvider";
 
+// A phone shows the form sooner: the hero is shorter and the title one line
+const HERO_CSS = `
+  @media (max-width: 480px) {
+    .bk-hero { padding: 1.5rem 1.25rem 3.25rem !important; }
+    .bk-hero-eyebrow { margin-bottom: 0.5rem !important; }
+    .bk-hero-title { font-size: 1.85rem !important; margin-bottom: 0.5rem !important; }
+  }
+`;
+
 const BookingPage = () => {
   return (
     <SalonDataProvider>
@@ -65,8 +74,11 @@ const BookingPage = () => {
           </a>
         </header>
 
+        <style>{HERO_CSS}</style>
+
         {/* Hero */}
         <div
+          className="bk-hero"
           style={{
             background: "var(--ink)",
             padding: "3rem 1.5rem 4.5rem",
@@ -74,6 +86,7 @@ const BookingPage = () => {
           }}
         >
           <p
+            className="bk-hero-eyebrow"
             style={{
               fontFamily: "var(--font-body)",
               fontSize: "var(--text-2xs)",
@@ -87,6 +100,7 @@ const BookingPage = () => {
             Melbourne's Korean Hair Studio
           </p>
           <h1
+            className="bk-hero-title"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "clamp(2.25rem, 5vw, 3.5rem)",
@@ -117,7 +131,7 @@ const BookingPage = () => {
               borderRadius: "16px",
               boxShadow:
                 "0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06)",
-              overflow: "hidden",
+              overflow: "clip",
             }}
           >
             <BookingForm />

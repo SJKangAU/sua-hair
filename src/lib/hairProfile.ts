@@ -217,6 +217,18 @@ export const checkHairAnswers = (raw: unknown, config: HairConfig): HairResult =
   return { ok: true, value: { sections, callFlagged } };
 };
 
+/** The first required question in this section the client has not answered, as a short
+ *  sentence for the screen ("Choose your hair history to continue."), or null. */
+export const hairPartProblem = (section: HairSection, input: HairAnswersInput): string | null => {
+  const picks = input[section.id]?.picks ?? {};
+  for (const q of visibleQuestions(section)) {
+    if (q.required && !(picks[q.id]?.some((id) => q.options.some((o) => o.id === id)))) {
+      return `Choose your ${q.label.toLowerCase()} to continue.`;
+    }
+  }
+  return null;
+};
+
 /** One readable line for notifications and history. */
 export const hairSummary = (h: HairSnapshot): string =>
   h.sections
