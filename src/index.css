@@ -313,3 +313,6 @@ body {
   background: var(--border-strong);
   border-radius: 3px;
 }
+
+/* Forward button stays on the right even when a hint line wraps the bar above it */
+.bk-nav-bar > .bk-cta { margin-left: auto; }

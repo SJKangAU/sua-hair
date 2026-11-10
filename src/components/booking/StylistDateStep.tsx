@@ -66,6 +66,27 @@ const RadioCircle = ({ selected }: { selected: boolean }) => (
   </div>
 );
 
+const Avatar = ({ label }: { label: string }) => (
+  <div
+    aria-hidden="true"
+    style={{
+      width: 38,
+      height: 38,
+      borderRadius: "50%",
+      background: "var(--surface-raised)",
+      color: "var(--ink)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: "var(--font-display)",
+      fontSize: "1.1rem",
+      flexShrink: 0,
+    }}
+  >
+    {label}
+  </div>
+);
+
 const StylistDateStep = ({
   stylistId,
   date,
@@ -145,10 +166,10 @@ const StylistDateStep = ({
             lineHeight: 1.15,
           }}
         >
-          Date & Stylist
+          Who and when?
         </h2>
-        <p style={{ fontSize: "0.85rem", color: "var(--grey-muted)", margin: 0 }}>
-          Choose who you'd like, then select a time
+        <p style={{ fontSize: "var(--text-base)", color: "var(--ink-muted)", margin: 0 }}>
+          Not fussy about who? Leave it on "Any available" to see the most times.
         </p>
       </div>
 
@@ -156,15 +177,15 @@ const StylistDateStep = ({
       <div style={{ marginBottom: "1.75rem" }}>
         <p
           style={{
-            fontSize: "0.65rem",
+            fontSize: "var(--text-xs)",
             fontWeight: 700,
             letterSpacing: "0.12em",
             textTransform: "uppercase",
-            color: "var(--grey-muted)",
+            color: "var(--ink-muted)",
             marginBottom: "0.75rem",
           }}
         >
-          Stylist
+          1 · Choose your stylist
         </p>
 
         {/* Any Available */}
@@ -185,8 +206,8 @@ const StylistDateStep = ({
             textAlign: "left",
           }}
         >
-          <RadioCircle selected={isAny} />
-          <div>
+          <Avatar label="★" />
+          <div style={{ flex: 1 }}>
             <p
               style={{
                 margin: 0,
@@ -200,13 +221,14 @@ const StylistDateStep = ({
             <p
               style={{
                 margin: "2px 0 0",
-                fontSize: "0.75rem",
-                color: "var(--grey-muted)",
+                fontSize: "var(--text-sm)",
+                color: "var(--ink-muted)",
               }}
             >
-              First available stylist will be assigned
+              We'll match you with whoever is free
             </p>
           </div>
+          <RadioCircle selected={isAny} />
         </button>
 
         {/* Individual stylists */}
@@ -231,8 +253,8 @@ const StylistDateStep = ({
                 textAlign: "left",
               }}
             >
-              <RadioCircle selected={isSelected} />
-              <div>
+              <Avatar label={stylist.name.charAt(0)} />
+              <div style={{ flex: 1 }}>
                 <p
                   style={{
                     margin: 0,
@@ -246,13 +268,14 @@ const StylistDateStep = ({
                 <p
                   style={{
                     margin: "2px 0 0",
-                    fontSize: "0.75rem",
-                    color: "var(--grey-muted)",
+                    fontSize: "var(--text-sm)",
+                    color: "var(--ink-muted)",
                   }}
                 >
                   {stylist.role}
                 </p>
               </div>
+              <RadioCircle selected={isSelected} />
             </button>
           );
         })}
@@ -270,7 +293,7 @@ const StylistDateStep = ({
         >
           <p
             style={{
-              fontSize: "0.65rem",
+              fontSize: "var(--text-xs)",
               fontWeight: 700,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
@@ -279,8 +302,8 @@ const StylistDateStep = ({
             }}
           >
             {isAny
-              ? "Select a date"
-              : `Availability for ${selectedStylist?.name ?? "Stylist"}`}
+              ? "2 · Pick a day"
+              : `2 · Pick a day with ${selectedStylist?.name ?? "your stylist"}`}
           </p>
         </div>
 

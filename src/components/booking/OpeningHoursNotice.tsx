@@ -40,7 +40,7 @@ export const HoursLine = () => {
   // be the real hours: show the place, not wrong times.
   if (settingsLoading) {
     return (
-      <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-base)", letterSpacing: "0.04em" }}>
+      <p style={{ color: "var(--admin-faint)", fontSize: "var(--text-base)", letterSpacing: "0.04em" }}>
         Mount Waverley
       </p>
     );
@@ -49,7 +49,7 @@ export const HoursLine = () => {
     <div data-testid="opening-hours">
       <p
         style={{
-          color: "var(--ink-muted)",
+          color: "var(--admin-faint)",
           fontSize: "var(--text-base)",
           letterSpacing: "0.04em",
         }}
@@ -60,7 +60,7 @@ export const HoursLine = () => {
         <p
           data-testid="opening-hours-closures"
           style={{
-            color: "var(--ink-muted)",
+            color: "var(--admin-faint)",
             fontSize: "var(--text-sm)",
             letterSpacing: "0.03em",
             marginTop: "0.5rem",

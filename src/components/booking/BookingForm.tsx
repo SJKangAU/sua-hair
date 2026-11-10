@@ -486,6 +486,17 @@ const BookingForm = () => {
             {hairProblem}
           </p>
         )}
+        {/* the same plain-words reason for the two steps that wait on a choice */}
+        {step === 1 && selectedServiceIds.length === 0 && (
+          <p role="status" style={{ flexBasis: "100%", margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            Tap a service to get started. You can pick more than one.
+          </p>
+        )}
+        {step === 2 && (!date || !time) && (
+          <p role="status" style={{ flexBasis: "100%", margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+            {!date ? "Choose a day to see the times that are free." : "Now choose a time."}
+          </p>
+        )}
         {/* Back button */}
         {step > 1 ? (
           <button

@@ -114,16 +114,16 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
             lineHeight: 1.15,
           }}
         >
-          Select Services
+          What can we do for you?
         </h2>
         <p
           style={{
-            fontSize: "var(--text-sm)",
-            color: "var(--grey-muted)",
+            fontSize: "var(--text-base)",
+            color: "var(--ink-muted)",
             margin: 0,
           }}
         >
-          Choose as many services as you'd like
+          Pick one or more services. Prices are a starting point; you'll see the exact price once you choose a stylist.
         </p>
       </div>
 
@@ -163,17 +163,48 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
                   }}
                 >
                   {categoryLabel(cat)}
+                  {(() => {
+                    const n = catServices.filter((s) => selectedIds.includes(s.id)).length;
+                    return n > 0 ? (
+                      <span
+                        style={{
+                          marginLeft: "0.5rem",
+                          padding: "1px 8px",
+                          borderRadius: 999,
+                          background: "var(--ink)",
+                          color: "var(--surface)",
+                          fontSize: "var(--text-xs)",
+                          letterSpacing: 0,
+                        }}
+                      >
+                        {n} picked
+                      </span>
+                    ) : null;
+                  })()}
                 </span>
                 <span
+                  aria-hidden="true"
                   style={{
-                    fontSize: "var(--text-sm)",
-                    color: "var(--grey-muted)",
-                    transform: isOpen ? "rotate(180deg)" : "none",
-                    transition: "transform 0.22s ease",
-                    lineHeight: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    fontSize: "var(--text-xs)",
+                    color: "var(--ink-muted)",
                   }}
                 >
-                  ↓
+                  {catServices.length}
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    style={{
+                      transform: isOpen ? "rotate(180deg)" : "none",
+                      transition: "transform 0.22s ease",
+                    }}
+                  >
+                    <path d="M2 4.25l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </span>
               </button>
 
@@ -223,8 +254,8 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
                         <p
                           style={{
                             margin: "2px 0 0",
-                            fontSize: "var(--text-xs)",
-                            color: "var(--grey-muted)",
+                            fontSize: "var(--text-sm)",
+                            color: "var(--ink-muted)",
                           }}
                         >
                           {service.totalTime} min

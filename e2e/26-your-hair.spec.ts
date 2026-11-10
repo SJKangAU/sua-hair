@@ -126,14 +126,14 @@ test("TC-170 a service that asks about hair adds a Your Hair step: Current hair,
 
   // Back again returns to the services
   await tap(page.getByRole("button", { name: "← Back" }));
-  await expect(page.getByRole("heading", { name: "Select Services" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What can we do for you?" })).toBeVisible();
 });
 
 test("TC-171 a service that does not ask about hair has no Your Hair step", async ({ page }) => {
   await chooseServiceAndOpenHairStep(page, "Men's Cut");
   await expect(page.getByTestId("hair-step")).toHaveCount(0);
   await expect(page.getByText("Your Hair", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Date & Stylist" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who and when?" })).toBeVisible();
 });
 
 test("TC-172 the answers are stored as labels, kept off the public data, and the owner sees them with the call advice", async ({ browser, page }) => {
