@@ -118,24 +118,10 @@ const BookingPage = () => {
 
         {/* Booking form card */}
         <main
-          style={{
-            maxWidth: "560px",
-            margin: "-2.5rem auto 5rem",
-            padding: "0 1.25rem",
-          }}
+          className="bk-main"
         >
           <ClosuresBanner />
-          <div
-            style={{
-              background: "var(--surface)",
-              borderRadius: "16px",
-              boxShadow:
-                "0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06)",
-              overflow: "clip",
-            }}
-          >
-            <BookingForm />
-          </div>
+          <BookingForm />
         </main>
 
         {/* Footer — shared across public pages; carries Privacy & Terms links */}

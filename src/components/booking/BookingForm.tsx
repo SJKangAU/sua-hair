@@ -41,6 +41,7 @@ import StylistDateStep from "./StylistDateStep";
 import DetailsStep from "./DetailsStep";
 import BookingSummarySheet from "./BookingSummarySheet";
 import BookingConfirmation from "./BookingConfirmation";
+import BookingAside from "./BookingAside";
 import type { FirestoreService } from "../../hooks/useServices";
 
 const ANIM_CSS = `
@@ -340,11 +341,15 @@ const BookingForm = () => {
   // ── Confirmation screen ───────────────────────────────────────────────────
   if (received) {
     return (
-      <BookingConfirmation
-        result={received.result}
-        customerName={received.customerName}
-        onReset={resetForm}
-      />
+      <div className="bk-shell bk-shell--single">
+        <div className="bk-card">
+          <BookingConfirmation
+            result={received.result}
+            customerName={received.customerName}
+            onReset={resetForm}
+          />
+        </div>
+      </div>
     );
   }
 
@@ -359,8 +364,9 @@ const BookingForm = () => {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div style={{ fontFamily: "var(--font-body)" }}>
+    <div className="bk-shell" style={{ fontFamily: "var(--font-body)" }}>
       <style>{ANIM_CSS}</style>
+      <div className="bk-card">
 
       <StepIndicator currentStep={step} withHair={hairNeeded} />
 
@@ -563,6 +569,22 @@ const BookingForm = () => {
           </button>
         )}
       </div>
+      </div>
+
+      <BookingAside
+        services={selectedServices.map((s) => ({
+          id: s.id,
+          name: s.name,
+          priceDisplay: getPriceDisplay(s),
+          totalTime: s.totalTime,
+        }))}
+        stylistName={stylistName}
+        stylistChosen={step >= 3 || date !== "" || time !== ""}
+        date={date}
+        time={time}
+        totalTime={totalTime}
+        estimatedTotalDisplay={estimatedTotalDisplay}
+      />
 
       {/* Booking summary sheet */}
       {showSummarySheet && (

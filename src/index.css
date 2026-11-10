@@ -316,3 +316,37 @@ body {
 
 /* Forward button stays on the right even when a hint line wraps the bar above it */
 .bk-nav-bar > .bk-cta { margin-left: auto; }
+
+/* ── Booking page layout ───────────────────────────────────────────────
+   One column (the card) on phones and tablets. From 1000px a "Your booking"
+   panel sits beside the card and stays in view while the form scrolls. */
+.bk-main { max-width: 560px; margin: -2.5rem auto 5rem; padding: 0 1.25rem; }
+.bk-card {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  overflow: clip;
+}
+.bk-aside { display: none; }
+@media (min-width: 1000px) {
+  .bk-main { max-width: 960px; }
+  .bk-shell:not(.bk-shell--single) {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) 340px;
+    gap: 1.5rem;
+    justify-content: center;
+    align-items: start;
+  }
+  .bk-shell--single { max-width: 560px; margin: 0 auto; }
+  .bk-aside {
+    display: block;
+    position: sticky;
+    top: 76px;
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+}

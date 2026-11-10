@@ -6,7 +6,7 @@
       "test",
       "-c",
       "e2e/playwright.config.ts",
-      "e2e/12-clients.spec.ts"
+      "e2e/23-colour-consultation.spec.ts"
     ],
     "configFile": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\playwright.config.ts",
     "rootDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/e2e",
@@ -112,13 +112,13 @@
   },
   "suites": [
     {
-      "title": "12-clients.spec.ts",
-      "file": "12-clients.spec.ts",
+      "title": "23-colour-consultation.spec.ts",
+      "file": "23-colour-consultation.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "TC-098 search finds a client by a word of their name, the start of their name, or their mobile number",
+          "title": "TC-157 a colour service asks the colour questions, is not bookable until they are answered, and is held for a call",
           "ok": true,
           "tags": [],
           "tests": [
@@ -128,7 +128,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
+                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\23-colour-consultation.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -142,17 +142,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8084,
+                  "duration": 9147,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-08T07:23:12.330Z",
+                  "startTime": "2026-11-10T06:27:07.588Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
+                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\23-colour-consultation.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -164,13 +164,13 @@
               "status": "expected"
             }
           ],
-          "id": "e2ddc3f3d0db83bc42a4-4e73d0522f194865cd21",
-          "file": "12-clients.spec.ts",
-          "line": 165,
+          "id": "de673dfe1c13814d5604-90ed00a6c4f723affe33",
+          "file": "23-colour-consultation.spec.ts",
+          "line": 60,
           "column": 1
         },
         {
-          "title": "TC-099 the Today page's search sends someone straight into the directory with that search",
+          "title": "TC-158 a service with no consultation shows no questions",
           "ok": true,
           "tags": [],
           "tests": [
@@ -180,7 +180,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
+                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\23-colour-consultation.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -194,17 +194,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1987,
+                  "duration": 3890,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-08T07:23:20.674Z",
+                  "startTime": "2026-11-10T06:27:17.078Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
+                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\23-colour-consultation.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -216,13 +216,13 @@
               "status": "expected"
             }
           ],
-          "id": "e2ddc3f3d0db83bc42a4-e1003525754f47c737d9",
-          "file": "12-clients.spec.ts",
-          "line": 194,
+          "id": "de673dfe1c13814d5604-18a6316c5621ae3a71bd",
+          "file": "23-colour-consultation.spec.ts",
+          "line": 101,
           "column": 1
         },
         {
-          "title": "TC-100 the client page shows history, last visit and the key numbers; also as a full page",
+          "title": "TC-159 the owner sees 'Call needed', the answers and the number; allergy notes copy to the client record; the approvals switch is locked",
           "ok": true,
           "tags": [],
           "tests": [
@@ -232,7 +232,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
+                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\23-colour-consultation.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -246,17 +246,17 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2412,
+                  "duration": 7957,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-08T07:23:22.671Z",
+                  "startTime": "2026-11-10T06:27:20.984Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
+                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\23-colour-consultation.spec.ts",
                         "line": 0,
                         "column": 0
                       }
@@ -268,685 +268,9 @@
               "status": "expected"
             }
           ],
-          "id": "e2ddc3f3d0db83bc42a4-26a5d61e53d33f8b6e1e",
-          "file": "12-clients.spec.ts",
-          "line": 202,
-          "column": 1
-        },
-        {
-          "title": "TC-101 notes: add, pin (pinned first), see who wrote them, delete",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2104,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:25.094Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-18a0d02a00145b1cdde4",
-          "file": "12-clients.spec.ts",
-          "line": 230,
-          "column": 1
-        },
-        {
-          "title": "TC-102 blocking a client: a badge, an audit entry, and the booking command refuses them",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 7464,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:27.209Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-72c48f1542323dc86397",
-          "file": "12-clients.spec.ts",
-          "line": 254,
-          "column": 1
-        },
-        {
-          "title": "TC-103 merging a duplicate moves their bookings onto the client you keep and keeps the other name as an alias",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 9345,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:34.684Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-3a7101b7ec4fb0a0c614",
-          "file": "12-clients.spec.ts",
-          "line": 282,
-          "column": 1
-        },
-        {
-          "title": "TC-104 anonymising shows how many bookings it affects, then removes the personal data and keeps the bookings",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 5180,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:44.041Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-c6fd8d7c2d9af6f7f90a",
-          "file": "12-clients.spec.ts",
-          "line": 307,
-          "column": 1
-        },
-        {
-          "title": "TC-105 filters: lapsed, new, blocked, has a booking, has no-shows",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2380,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:49.232Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-7831719615dffd0b473a",
-          "file": "12-clients.spec.ts",
-          "line": 329,
-          "column": 1
-        },
-        {
-          "title": "TC-106 the list is paged: 25 at a time, then Show more",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2955,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:51.624Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-763e16ccb9328232ce58",
-          "file": "12-clients.spec.ts",
-          "line": 364,
-          "column": 1
-        },
-        {
-          "title": "TC-107 a stylist sees only their own clients, no spend, no blocked reason; and can add a note",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 3912,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:54.590Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-070670d802942d00edf6",
-          "file": "12-clients.spec.ts",
-          "line": 383,
-          "column": 1
-        },
-        {
-          "title": "TC-150 the list opens with a summary strip whose numbers match the filters, and rows show who needs attention",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2014,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:23:58.513Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-d7f8fcfe1d6439f21181",
-          "file": "12-clients.spec.ts",
-          "line": 439,
-          "column": 1
-        },
-        {
-          "title": "TC-151 the client page shows the allergy banner, profile details, figures in groups, recent notes and consent",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2137,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:24:00.538Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-6138ea2b1828e3b6d6d6",
-          "file": "12-clients.spec.ts",
-          "line": 462,
-          "column": 1
-        },
-        {
-          "title": "TC-152 the owner edits allergies, pronouns, birthday and preferred contact; a bad birthday is refused",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2254,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:24:02.687Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-43f7be59ca3a6786e396",
-          "file": "12-clients.spec.ts",
-          "line": 489,
-          "column": 1
-        },
-        {
-          "title": "TC-160 a client due back for a retouch is flagged in the list and on their page",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2919,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:24:04.951Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-c3129f7624e202560d64",
-          "file": "12-clients.spec.ts",
-          "line": 520,
-          "column": 1
-        },
-        {
-          "title": "TC-108 import then directory: imported clients appear with no history; rollback removes them; an existing client is untouched",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 6207,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:24:07.883Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-0101a41d722b7cbb3113",
-          "file": "12-clients.spec.ts",
-          "line": 548,
-          "column": 1
-        },
-        {
-          "title": "TC-109 Build the client list: dry run, apply, and the clients appear; rollback removes what it made",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 8006,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-08T07:24:14.107Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\12-clients.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "e2ddc3f3d0db83bc42a4-18e5d2726093b34cfd07",
-          "file": "12-clients.spec.ts",
-          "line": 580,
+          "id": "de673dfe1c13814d5604-60cbc05b0dfa2484d26f",
+          "file": "23-colour-consultation.spec.ts",
+          "line": 110,
           "column": 1
         }
       ]
@@ -954,9 +278,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-08T07:23:08.972Z",
-    "duration": 73559.917,
-    "expected": 16,
+    "startTime": "2026-11-10T06:27:02.454Z",
+    "duration": 27114.34,
+    "expected": 3,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
