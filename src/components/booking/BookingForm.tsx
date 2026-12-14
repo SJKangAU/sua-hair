@@ -42,6 +42,7 @@ import DetailsStep from "./DetailsStep";
 import BookingSummarySheet from "./BookingSummarySheet";
 import BookingConfirmation from "./BookingConfirmation";
 import CallFlow from "./CallFlow";
+import { windowForCallTime } from "../../lib/calls";
 import BookingAside from "./BookingAside";
 import type { FirestoreService } from "../../hooks/useServices";
 
@@ -353,6 +354,7 @@ const BookingForm = () => {
               bookingId={received.result.bookingId}
               token={call.token}
               phone={cleanPhone(customerPhone)}
+              preferred={consultationNeeded ? windowForCallTime(consultation.callTime) : undefined}
               onDone={setCallWhen}
             />
           ) : (

@@ -154,6 +154,14 @@ export const callDays = (now: number, settings?: SalonSettings, count = 14): str
   return days;
 };
 
+/** The window matching the "best time to ring" answered in the colour questions. */
+export const windowForCallTime = (callTime: string | undefined): CallWindow | undefined =>
+  callTime === "morning" || callTime === "afternoon" ? callTime : callTime === "evening" ? "late" : undefined;
+
+/** The first day the salon can still ring in that part of the day. */
+export const firstDayFor = (window: CallWindow, now: number, settings?: SalonSettings): string | undefined =>
+  callDays(now, settings).find((d) => windowsFor(d, now, settings).includes(window));
+
 /** When the salon should have rung by (epoch ms), or null when the choice is not possible. */
 export const callByInstant = (
   pref: CallPreference,

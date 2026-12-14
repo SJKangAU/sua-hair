@@ -74,6 +74,21 @@ describe("which requests need a call", () => {
   });
 });
 
+describe("a colour client who already said when to ring", () => {
+  it("is filed for that part of the day, not as 'did not choose'", async () => {
+    await db.doc("services/colour").update({ category: "colour", requiresConsultation: true });
+    const consultation = {
+      treatedBefore: "no", treatments: ["none"], dyeReaction: "no", patchTest: "yes", desiredColour: "Caramel", callTime: "afternoon",
+    };
+    const r = await createBookingRequestCore(db, request({ serviceIds: ["colour"], date: FRIDAY, consultation }), { now: NOW });
+    expect(await callOf(r.bookingId)).toMatchObject({
+      preference: { key: "window", date: "2026-12-01", window: "afternoon" },
+      preferenceDefaulted: false,
+      callByAt: new Date(at("2026-12-01", "16:00")).toISOString(),
+    });
+  });
+});
+
 describe("saveCallPreference", () => {
   const choice = { key: "window", date: FRIDAY, window: "afternoon" };
 

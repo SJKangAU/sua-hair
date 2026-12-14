@@ -12,6 +12,7 @@ import {
   CALL_WINDOWS,
   MAX_CALL_NOTE,
   callDays,
+  firstDayFor,
   isOpenNow,
   nextOpening,
   windowsFor,
@@ -27,6 +28,8 @@ interface Props {
   bookingId: string;
   token: string;
   phone: string;
+  /** the part of the day already chosen in the colour questions */
+  preferred?: CallWindow;
   /** words to finish "We aim to call you ..." */
   onDone: (when: string) => void;
 }
@@ -55,21 +58,22 @@ const Popup = ({ popup, onClose, children }: { popup: PopupSettings; onClose: ()
 const dayLabel = (date: string): string =>
   parseLocalDate(date).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
 
-const CallFlow = ({ bookingId, token, phone, onDone }: Props) => {
+const CallFlow = ({ bookingId, token, phone, preferred, onDone }: Props) => {
   const { settings, loading } = useCallSettings();
   const { salonSettings } = useSalonData();
   const [acknowledged, setAcknowledged] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [now] = useState(() => Date.now());
-  const [choice, setChoice] = useState<"asap" | "hour" | "window">("asap");
+  const [choice, setChoice] = useState<"asap" | "hour" | "window">(preferred ? "window" : "asap");
   const [day, setDay] = useState("");
-  const [part, setPart] = useState<CallWindow | "">("");
+  const [part, setPart] = useState<CallWindow | "">(preferred ?? "");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   const days = callDays(now, salonSettings);
-  const chosenDay = day || days[0] || "";
+  const preferredDay = preferred ? firstDayFor(preferred, now, salonSettings) : undefined;
+  const chosenDay = day || preferredDay || days[0] || "";
   const parts = chosenDay ? windowsFor(chosenDay, now, salonSettings) : [];
   const chosenPart = part && parts.includes(part) ? part : parts[0];
   const open = isOpenNow(now, salonSettings);
@@ -79,6 +83,9 @@ const CallFlow = ({ bookingId, token, phone, onDone }: Props) => {
     : next
       ? `when we open at ${minutesToTimeString(next.minutes)} on ${dayLabel(next.date)}`
       : "as soon as we can";
+  const windowWords = (date: string, window: CallWindow) => `on ${dayLabel(date)} in the ${CALL_WINDOWS[window].label.toLowerCase()}`;
+  // what we will do if they leave without pressing "Call me then"
+  const leftWords = preferred && preferredDay ? windowWords(preferredDay, preferred) : asapWords;
 
   // closing or refreshing the tab asks first (browsers only allow their own wording here)
   useEffect(() => {
@@ -98,7 +105,7 @@ const CallFlow = ({ bookingId, token, phone, onDone }: Props) => {
       await saveCallPreference(bookingId, token, preference, note.trim());
       onDone(
         preference.key === "window"
-          ? `on ${dayLabel(preference.date)} in the ${CALL_WINDOWS[preference.window].label.toLowerCase()}`
+          ? windowWords(preference.date, preference.window)
           : preference.key === "hour"
             ? "in about an hour"
             : asapWords,
@@ -127,7 +134,7 @@ const CallFlow = ({ bookingId, token, phone, onDone }: Props) => {
       )}
       {leaving && (
         <Popup popup={settings.unconfirmed} onClose={() => setLeaving(false)}>
-          <button type="button" style={BUTTON} onClick={() => onDone(asapWords)}>Leave anyway</button>
+          <button type="button" style={BUTTON} onClick={() => onDone(leftWords)}>Leave anyway</button>
           <button type="button" style={PRIMARY} onClick={() => setLeaving(false)}>Choose a call time</button>
         </Popup>
       )}
@@ -159,7 +166,7 @@ const CallFlow = ({ bookingId, token, phone, onDone }: Props) => {
       <textarea id="call-note" rows={2} maxLength={MAX_CALL_NOTE} value={note} onChange={(e) => setNote(e.target.value)} style={FIELD} />
       {problem && <p role="alert" style={{ color: "var(--error)", fontSize: "0.85rem" }}>{problem}</p>}
       <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", marginTop: "1.25rem", flexWrap: "wrap" }}>
-        <button type="button" style={BUTTON} onClick={() => (settings.unconfirmed.enabled ? setLeaving(true) : onDone(asapWords))}>Skip</button>
+        <button type="button" style={BUTTON} onClick={() => (settings.unconfirmed.enabled ? setLeaving(true) : onDone(leftWords))}>Skip</button>
         <button type="button" style={PRIMARY} disabled={saving} onClick={() => void send()}>{saving ? "Saving..." : "Call me then"}</button>
       </div>
       <p style={{ fontSize: "0.78rem", color: "var(--grey-muted)", marginTop: "1rem" }}>

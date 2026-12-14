@@ -10,9 +10,12 @@ import {
   MAX_CALL_NOTE,
   callByInstant,
   callSettingsFrom,
+  firstDayFor,
   parseCallPreference,
   preferenceLabel,
+  windowForCallTime,
   type CallOutcome,
+  type CallPreference,
   type CallRecord,
 } from "../../src/lib/calls";
 import type { Booking, SalonSettings } from "../../src/types";
@@ -46,6 +49,10 @@ export const newCallDoc = (
   now: number,
 ): Omit<CallRecord, "id"> => {
   const hairLine = hairLineOf(b);
+  // a colour client has already said when in the colour questions
+  const window = windowForCallTime(b.consultation?.callTime);
+  const date = window ? firstDayFor(window, now, settings) : undefined;
+  const preference: CallPreference = window && date ? { key: "window", date, window } : { key: "asap" };
   return {
     status: "waiting",
     customerName: b.customerName,
@@ -55,9 +62,9 @@ export const newCallDoc = (
     date: b.date,
     time: b.time,
     stylistName: b.stylistName,
-    preference: { key: "asap" },
-    preferenceDefaulted: true,
-    callByAt: iso(callByInstant({ key: "asap" }, now, targetMinutes, settings) ?? now + targetMinutes * 60_000),
+    preference,
+    preferenceDefaulted: b.consultation?.callTime === undefined,
+    callByAt: iso(callByInstant(preference, now, targetMinutes, settings) ?? now + targetMinutes * 60_000),
     createdAt: iso(now),
     attempts: 0,
   };
