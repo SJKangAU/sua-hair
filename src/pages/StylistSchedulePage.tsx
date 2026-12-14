@@ -22,6 +22,7 @@ import { db } from "../lib/firebase";
 import ConsultationAnswers from "../components/admin/ConsultationAnswers";
 import HairAnswers from "../components/admin/HairAnswers";
 import { useEffect } from "react";
+import { stylistRequestOf } from "../lib/stylistRequest";
 
 // Monochrome status treatment on dark cards — shade encodes state, not colour
 const STATUS_COLORS: Record<BookingStatus, string> = {
@@ -281,6 +282,16 @@ const ScheduleInner = () => {
                   >
                     {b.serviceName}
                   </div>
+                  {stylistRequestOf(b) && (
+                    <div
+                      data-testid={`stylist-${stylistRequestOf(b)}`}
+                      style={{ marginTop: "0.25rem", fontSize: "0.75rem", fontWeight: 600, color: "var(--admin-dim)" }}
+                    >
+                      {stylistRequestOf(b) === "requested"
+                        ? "★ Client asked for you, keep with you"
+                        : "Client doesn't mind who"}
+                    </div>
+                  )}
                   {b.consultation && (
                     <div style={{ marginTop: "0.4rem", color: "var(--admin-dim)" }} data-testid="stylist-consultation">
                       <ConsultationAnswers consultation={b.consultation} compact />
