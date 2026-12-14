@@ -366,6 +366,13 @@ service cloud.firestore {
     // ── waitlist ─────────────────────────────────────────────────────────
     // Entries are created by the joinWaitlist function (validated and rate
     // limited). Only the owner, or a stylist who manages all bookings, lists, reads, updates or deletes them.
+    // Call-back requests (Phase B): any signed-in staff member may see and take a call. Only
+    // the functions write them; customers can neither read nor write one.
+    match /calls/{callId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
     match /waitlist/{waitlistId} {
       allow read, update, delete: if canManageBookings();
       allow create: if false;

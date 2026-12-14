@@ -75,6 +75,8 @@ import { clientIdFromPhone } from "../../src/lib/clients";
 import { clientIdOfBooking, planClientWrite } from "./clients";
 import { runTx } from "./tx";
 import { LIMITS, consumeRateLimit } from "./limits";
+import { callSettingsFrom } from "../../src/lib/calls";
+import { newCallDoc } from "./calls";
 
 export interface CommandContext {
   /** Epoch ms. The clock, injected so tests can pin it. */
@@ -374,6 +376,8 @@ export interface BookingRequestResult {
   services: { id: string; name: string; price: number }[];
   total: number;
   holdExpiresAt: string;
+  /** the salon rings before confirming: the token lets this client say when (for one hour) */
+  call?: { token: string };
 }
 
 const summarise = (id: string, b: Booking, assigned: boolean): BookingRequestResult => ({
@@ -394,6 +398,7 @@ const summarise = (id: string, b: Booking, assigned: boolean): BookingRequestRes
   total: b.servicePrice,
   holdExpiresAt: b.status === "confirmed" ? "" : (b.holdExpiresAt ?? ""),
   ...(b.needsConsultation ? { needsConsultation: true } : {}),
+  ...(b.callToken ? { call: { token: b.callToken } } : {}),
 });
 
 const priceFor = (service: Service, level: Stylist["level"]): number => {
@@ -469,6 +474,14 @@ export const createBookingRequestCore = async (
     hair = checked.value;
     hairPicks = checked.picks;
   }
+  // The salon rings first when a hair answer or a colour consultation asks for it, or the owner
+  // has marked a chosen service as always needing a call. A request to MOVE a booking does not.
+  const callSettings = callSettingsFrom((await db.doc("salonSettings/callSettings").get()).data());
+  const callNeeded =
+    !options.replaces &&
+    (consultationNeeded ||
+      hair?.callFlagged === true ||
+      services.some((s) => callSettings.triggerServiceIds.includes(s.id)));
   const phases: Phase[] = combinePhases(services);
   const totals = phaseTotals(phases);
   if (totals.activeTime <= 0 || totals.totalTime <= 0 || totals.totalTime > MAX_TOTAL_MINUTES) {
@@ -560,7 +573,7 @@ export const createBookingRequestCore = async (
       // only released when that request is approved.
       // A service that needs a consultation is held until the salon has rung the client.
       const autoConfirm =
-        !replacesId && !consultationNeeded && !services.some((s) => s.requiresApproval === true);
+        !replacesId && !consultationNeeded && !callNeeded && !services.some((s) => s.requiresApproval === true);
       if (!autoConfirm && !replacesId && pending.size >= SALON_CONFIG.maxPendingPerPhone) {
         throw new CommandError(
           "limit",
@@ -655,6 +668,7 @@ export const createBookingRequestCore = async (
           ? { confirmedAt: iso(ctx.now), history: [historyEntry(ctx.now, "Confirmed automatically", "confirmed")] }
           : { holdExpiresAt }),
         manageToken: newManageToken(),
+        ...(callNeeded ? { callStatus: "needed" as const, callToken: newManageToken() } : {}),
         // the optional tick-box; a move of an existing booking carries no new consent
         ...(input.marketingConsent && !old ? { marketingConsent: true } : {}),
         ...(wantsAny ? { assignedAutomatically: true } : { requestedStylistId: stylist.id }),
@@ -682,6 +696,9 @@ export const createBookingRequestCore = async (
       // ── all writes, together ───────────────────────────────────────────
       writeClient();
       tx.set(bookingRef, booking);
+      if (callNeeded) {
+        tx.set(db.doc(`calls/${bookingRef.id}`), newCallDoc(booking, callSettings.targetMinutes, settings, ctx.now));
+      }
       tx.set(db.doc(`slotBlocks/${bookingRef.id}`), toSlotBlock(booking));
       bumpLock(tx, day, ctx.now);
       tx.set(phoneLockRef, { version: ((phoneLock.get("version") as number | undefined) ?? 0) + 1, updatedAt: iso(ctx.now) });
@@ -719,6 +736,7 @@ export const createBookingRequestCore = async (
 
 export interface OwnerContext extends CommandContext {
   actorUid: string;
+  actorRole?: "owner" | "stylist";
 }
 
 const idOf = (raw: unknown): string => {
@@ -805,6 +823,14 @@ export const approveBookingCore = async (
       if (b.stylistId === "any" || !b.stylistId) {
         throw new CommandError("needs-stylist", noStylistMessage);
       }
+      // The call comes first; only the owner may approve without it
+      const skipCall = b.callStatus === "needed" && (raw as { overrideCall?: unknown }).overrideCall === true;
+      if (b.callStatus === "needed" && !(skipCall && ctx.actorRole === "owner")) {
+        throw new CommandError(
+          "precondition",
+          "This request is waiting for a phone call. Record the call first; only the owner can approve without it.",
+        );
+      }
       const day = await readDay(tx, db, b.stylistId, b.date);
       // A request to MOVE a booking: the original is released in the same transaction
       const original =
@@ -832,7 +858,12 @@ export const approveBookingCore = async (
         db,
         b,
         "confirmed",
-        { holdExpiresAt: FieldValue.delete(), confirmedAt: iso(ctx.now), arrivedAt: FieldValue.delete() },
+        {
+          holdExpiresAt: FieldValue.delete(),
+          confirmedAt: iso(ctx.now),
+          arrivedAt: FieldValue.delete(),
+          ...(skipCall ? { callStatus: "skipped" } : {}),
+        },
         historyEntry(ctx.now, "Confirmed", "confirmed"),
       );
       if (releasing) {

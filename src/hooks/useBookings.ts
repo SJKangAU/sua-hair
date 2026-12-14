@@ -158,7 +158,15 @@ const useBookings = (salon: SalonLookup): UseBookings => {
         // fits. Everything else moves a booking along its day and stays a plain
         // batch (adminBookingWrites.writeStatusChange).
         const command = commandForStatusChange(previous.status, status);
-        if (command === "approve") await approveBooking(id);
+        // A request still waiting for its call: the owner may approve anyway (the server
+        // refuses everyone else, and refuses the owner who says no here)
+        if (command === "approve") {
+          await approveBooking(
+            id,
+            previous.callStatus === "needed" &&
+              window.confirm("The phone call for this request has not been recorded. Approve it anyway?"),
+          );
+        }
         else if (command === "decline") await declineBooking(id);
         else if (command === "cancel") await cancelBooking(id);
         else if (command === "restore") await restoreBooking(id, status);

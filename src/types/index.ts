@@ -253,6 +253,9 @@ export interface Booking {
   // The secret in the customer's link to change or cancel this booking (FR-028). Only the
   // owner and this booking's stylist can read a booking, so it stays private.
   manageToken?: string;
+  // The salon rings before confirming (Phase B). The call itself is calls/{id}.
+  callStatus?: "needed" | "done" | "skipped";
+  callToken?: string;
   // This booking is a request to MOVE a confirmed one: approving it releases the original
   replacesBookingId?: string;
   replacesSummary?: string; // "2026-11-03 10:00 AM", for the approvals list

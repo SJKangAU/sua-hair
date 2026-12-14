@@ -14,6 +14,7 @@ import { SalonDataProvider } from "../context/SalonDataProvider";
 import { NotificationProvider } from "../context/NotificationProvider";
 import NotificationBell from "../components/ui/NotificationBell";
 import NotificationPopups from "../components/ui/NotificationPopups";
+import CallCentre from "../components/calls/CallCentre";
 import { todayString, addDays, formatDisplayDate } from "../lib/dates";
 import { blocksSlot, STATUS_LABELS } from "../lib/bookingStatus";
 import type { Booking, BookingStatus } from "../types";
@@ -361,6 +362,7 @@ const ScheduleInner = () => {
         )}
       </main>
       <NotificationPopups />
+      <CallCentre />
     </div>
   );
 };

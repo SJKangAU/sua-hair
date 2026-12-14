@@ -39,6 +39,7 @@ import {
   restoreBookingCore,
   type OwnerContext,
 } from "./bookingCommands";
+import { callSyncCore, claimCallCore, recordCallOutcomeCore, saveCallPreferenceCore, type StaffContext } from "./calls";
 import {
   anonymiseClientCore,
   clientSyncCore,
@@ -408,6 +409,32 @@ export const joinWaitlist = onCall(
   },
 );
 
+/** saveCallPreference - public. The client says when to ring; the token from their request is the key. */
+export const saveCallPreference = onCall({ region: REGION, maxInstances: 10 }, async (request) => {
+  requireAppCheck(request);
+  return run(() => saveCallPreferenceCore(db, request.data, { now: Date.now() }));
+});
+
+/** claimCall / recordCallOutcome - any signed-in staff member (owner or stylist). */
+const staffCallCommand = <R>(core: (db: Firestore, raw: unknown, ctx: StaffContext) => Promise<R>) =>
+  onCall({ region: REGION, maxInstances: 10 }, async (request) => {
+    const caller = await callerRole(db, request);
+    if (!caller) throw new HttpsError("permission-denied", "Only salon staff can handle calls.");
+    const name = caller.stylistId
+      ? ((await db.doc(`stylists/${caller.stylistId}`).get()).get("name") as string | undefined)
+      : undefined;
+    return run(() =>
+      core(db, request.data, {
+        now: Date.now(),
+        uid: caller.uid,
+        role: caller.role,
+        name: name ?? (caller.role === "owner" ? "Owner" : "Stylist"),
+      }),
+    );
+  });
+export const claimCall = staffCallCommand(claimCallCore);
+export const recordCallOutcome = staffCallCommand(recordCallOutcomeCore);
+
 /**
  * getManagedBooking / listChangeSlots / cancelManagedBooking / requestBookingChange - public, for the
  * customer's link to change or cancel their own booking (FR-028). The secret in the link is
@@ -538,7 +565,7 @@ const bookingCommand = <R>(
 ) =>
   onCall({ region: REGION, maxInstances: 10 }, async (request) => {
     const caller = await requireCapability(db, request, "manageBookings", action);
-    return run(() => core(db, request.data, { now: Date.now(), actorUid: caller.uid }));
+    return run(() => core(db, request.data, { now: Date.now(), actorUid: caller.uid, actorRole: caller.role }));
   });
 
 /** approveBooking - owner or a stylist who manages bookings. pending -> confirmed, after re-checking the slot under the lock. */
@@ -641,6 +668,11 @@ export const exportClientData = ownerClientCommand("export client data", exportC
 export const onBookingWritten = onDocumentWritten(
   { document: "bookings/{bookingId}", region: FIRESTORE_REGION },
   async (event) => {
+    try {
+      await callSyncCore(db, event.params.bookingId, event.data?.after.exists ? event.data.after.data() : undefined);
+    } catch (err) {
+      console.error("Call sync failed for a booking:", err instanceof Error ? err.message : "error");
+    }
     try {
       await clientSyncCore(
         db,

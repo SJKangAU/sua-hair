@@ -41,6 +41,7 @@ import StylistDateStep from "./StylistDateStep";
 import DetailsStep from "./DetailsStep";
 import BookingSummarySheet from "./BookingSummarySheet";
 import BookingConfirmation from "./BookingConfirmation";
+import CallFlow from "./CallFlow";
 import BookingAside from "./BookingAside";
 import type { FirestoreService } from "../../hooks/useServices";
 
@@ -153,6 +154,8 @@ const BookingForm = () => {
   } | null>(null);
   // One id per attempt, so a retried tap returns the same booking instead of a second
   const requestIdRef = useRef(newRequestId());
+  // set once the client has been through "When should we call you?"
+  const [callWhen, setCallWhen] = useState<string | null>(null);
 
   // ── Derived values ─────────────────────────────────────────────────────────
   const selectedServices: FirestoreService[] = services.filter((s) =>
@@ -320,6 +323,7 @@ const BookingForm = () => {
   const resetForm = () => {
     setSubmitError(null);
     setReceived(null);
+    setCallWhen(null);
     requestIdRef.current = newRequestId();
     setStep(1);
     setDirection("forward");
@@ -340,14 +344,25 @@ const BookingForm = () => {
 
   // ── Confirmation screen ───────────────────────────────────────────────────
   if (received) {
+    const { call } = received.result;
     return (
       <div className="bk-shell bk-shell--single">
         <div className="bk-card">
-          <BookingConfirmation
-            result={received.result}
-            customerName={received.customerName}
-            onReset={resetForm}
-          />
+          {call && callWhen === null ? (
+            <CallFlow
+              bookingId={received.result.bookingId}
+              token={call.token}
+              phone={cleanPhone(customerPhone)}
+              onDone={setCallWhen}
+            />
+          ) : (
+            <BookingConfirmation
+              result={received.result}
+              customerName={received.customerName}
+              callWhen={callWhen ?? undefined}
+              onReset={resetForm}
+            />
+          )}
         </div>
       </div>
     );

@@ -29,6 +29,7 @@ import { visibleNavItems } from "../components/admin/shell/navItems";
 import { SHELL_CSS } from "../components/admin/shell/shellStyles";
 import BookingDrawer from "../components/admin/drawer/BookingDrawer";
 import NotificationPopups from "../components/ui/NotificationPopups";
+import CallCentre from "../components/calls/CallCentre";
 import CreateBookingModal from "../components/admin/modals/CreateBookingModal";
 import type { AdminOutletContext } from "./admin/adminContext";
 import type { BookingStatus, Notification } from "../types";
@@ -145,6 +146,7 @@ const DashboardInner = () => {
       </div>
 
       <NotificationPopups onOpen={handleSelectNotification} />
+      <CallCentre />
 
       <MobileTabBar
         items={navItems}

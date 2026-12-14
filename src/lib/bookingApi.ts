@@ -122,6 +122,8 @@ export interface BookingRequestResult {
   holdExpiresAt: string;
   /** a colour booking: the salon rings the client before confirming it */
   needsConsultation?: boolean;
+  /** the salon rings first: the token lets this client say when */
+  call?: { token: string };
 }
 
 export const createBookingRequest = (input: BookingRequestInput) =>
@@ -151,8 +153,12 @@ interface Outcome {
   status: BookingStatus;
 }
 
-export const approveBooking = (bookingId: string) =>
-  call<{ bookingId: string }, Outcome>("approveBooking", { bookingId });
+/** overrideCall (owner only): approve although the phone call has not been recorded. */
+export const approveBooking = (bookingId: string, overrideCall = false) =>
+  call<{ bookingId: string; overrideCall?: true }, Outcome>("approveBooking", {
+    bookingId,
+    ...(overrideCall ? { overrideCall: true as const } : {}),
+  });
 
 export const declineBooking = (bookingId: string) =>
   call<{ bookingId: string }, Outcome>("declineBooking", { bookingId });

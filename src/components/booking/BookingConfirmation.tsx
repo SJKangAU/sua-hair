@@ -19,6 +19,8 @@ import { fromPrice, FINAL_PRICE_NOTE } from "../../lib/priceLabel";
 interface Props {
   result: BookingRequestResult;
   customerName: string;
+  /** words to finish "We aim to call you ...", when the salon rings first */
+  callWhen?: string;
   onReset: () => void;
 }
 
@@ -29,7 +31,7 @@ const CONFIRM_CSS = `
   }
 `;
 
-const BookingConfirmation = ({ result, customerName, onReset }: Props) => {
+const BookingConfirmation = ({ result, customerName, callWhen, onReset }: Props) => {
   const formattedDate = parseLocalDate(result.date).toLocaleDateString(
     "en-AU",
     { weekday: "long", day: "numeric", month: "long" },
@@ -105,6 +107,8 @@ const BookingConfirmation = ({ result, customerName, onReset }: Props) => {
         >
           {confirmed
             ? "Your booking is confirmed. We will email you if you gave us an address."
+            : callWhen
+              ? `We aim to call you ${callWhen} to confirm your hair details and booking. Your booking is not confirmed until we speak. If you miss our call, please ring ${SALON_CONFIG.salonPhone}.`
             : result.needsConsultation
               ? `This is not confirmed yet. We will call you to talk through your colour, then confirm your booking. We are holding this time for you for ${holdsFor} hours. If you do not hear from us, please call ${SALON_CONFIG.salonPhone}.`
               : `This is not confirmed yet. We are holding this time for you and the salon will confirm your booking within ${holdsFor} hours — we will email you if you gave us an address.`}

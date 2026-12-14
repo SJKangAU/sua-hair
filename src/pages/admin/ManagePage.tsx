@@ -17,6 +17,7 @@ import PolicySettings from "../../components/admin/manage/PolicySettings";
 import HairOptionsEditor from "../../components/admin/manage/HairOptionsEditor";
 import EmailSettings from "../../components/admin/manage/EmailSettings";
 import SmsSettings from "../../components/admin/manage/SmsSettings";
+import CallSettingsEditor from "../../components/admin/manage/CallSettingsEditor";
 import ClientImport from "../../components/admin/manage/ClientImport";
 import BookingImport from "../../components/admin/manage/BookingImport";
 import ClientBackfill from "../../components/admin/manage/ClientBackfill";
@@ -59,6 +60,13 @@ const SECTIONS: Section[] = [
     label: "Hair options",
     ownerOnly: true,
     render: (cb) => <HairOptionsEditor {...cb} />,
+  },
+  {
+    // Popups after Send request and the call-back settings (salonSettings/callSettings)
+    id: "calls",
+    label: "Calls & popups",
+    ownerOnly: true,
+    render: (cb) => <CallSettingsEditor {...cb} />,
   },
   {
     // Who can sign in, and whose clients each stylist may open (FR-025)
