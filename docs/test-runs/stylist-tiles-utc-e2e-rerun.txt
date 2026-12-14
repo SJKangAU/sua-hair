@@ -1,0 +1,185 @@
+TZ=UTC
+=== node scripts/e2e.mjs e2e/05-features.spec.ts ===
+i  emulators: Starting emulators: auth, functions, firestore, storage
+i  emulators: Detected demo project ID "demo-sua-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  functions: Watching "C:\Users\Jason\Desktop\Coding\projects\sua-hair\functions" for Cloud Functions...
+!  functions: package.json indicates an outdated version of firebase-functions. Please upgrade using npm install --save firebase-functions@latest in your functions directory.
+!  functions: Please note that there will be breaking changes when you upgrade.
++  functions: Using node@22 from host.
+i  functions: Loaded environment variables from .env.demo-sua-e2e.
+Serving at port 8528
+
++  functions: Loaded functions definitions from source: deleteCustomerData, setUserRole, setPermissionDefaults, createBookingRequest, joinWaitlist, getManagedBooking, listChangeSlots, cancelManagedBooking, requestBookingChange, previewTimeOff, requestTimeOff, decideTimeOff, withdrawTimeOff, winBackCandidates, sendWinBack, unsubscribeMarketing, approveBooking, declineBooking, cancelBooking, restoreBooking, assignStylist, sendTestSms, sendTestEmail, recomputeClients, backfillClients, mergeClients, anonymiseClient, exportClientData, settleClientSummaries, releaseExpiredRequests, sendBookingReminders, onBookingWritten, onBookingCreated, onBookingUpdated.
++  functions[australia-southeast1-deleteCustomerData]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/deleteCustomerData).
++  functions[australia-southeast1-setUserRole]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/setUserRole).
++  functions[australia-southeast1-setPermissionDefaults]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/setPermissionDefaults).
++  functions[australia-southeast1-createBookingRequest]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/createBookingRequest).
++  functions[australia-southeast1-joinWaitlist]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/joinWaitlist).
++  functions[australia-southeast1-getManagedBooking]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/getManagedBooking).
++  functions[australia-southeast1-listChangeSlots]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/listChangeSlots).
++  functions[australia-southeast1-cancelManagedBooking]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/cancelManagedBooking).
++  functions[australia-southeast1-requestBookingChange]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/requestBookingChange).
++  functions[australia-southeast1-previewTimeOff]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/previewTimeOff).
++  functions[australia-southeast1-requestTimeOff]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/requestTimeOff).
++  functions[australia-southeast1-decideTimeOff]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/decideTimeOff).
++  functions[australia-southeast1-withdrawTimeOff]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/withdrawTimeOff).
++  functions[australia-southeast1-winBackCandidates]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/winBackCandidates).
++  functions[australia-southeast1-sendWinBack]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/sendWinBack).
++  functions[australia-southeast1-unsubscribeMarketing]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/unsubscribeMarketing).
++  functions[australia-southeast1-approveBooking]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/approveBooking).
++  functions[australia-southeast1-declineBooking]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/declineBooking).
++  functions[australia-southeast1-cancelBooking]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/cancelBooking).
++  functions[australia-southeast1-restoreBooking]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/restoreBooking).
++  functions[australia-southeast1-assignStylist]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/assignStylist).
++  functions[australia-southeast1-sendTestSms]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/sendTestSms).
++  functions[australia-southeast1-sendTestEmail]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/sendTestEmail).
++  functions[australia-southeast1-recomputeClients]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/recomputeClients).
++  functions[australia-southeast1-backfillClients]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/backfillClients).
++  functions[australia-southeast1-mergeClients]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/mergeClients).
++  functions[australia-southeast1-anonymiseClient]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/anonymiseClient).
++  functions[australia-southeast1-exportClientData]: http function initialized (http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/exportClientData).
+i  functions[australia-southeast1-settleClientSummaries]: function ignored because the pubsub emulator does not exist or is not running.
+i  functions[australia-southeast1-releaseExpiredRequests]: function ignored because the pubsub emulator does not exist or is not running.
+i  functions[australia-southeast1-sendBookingReminders]: function ignored because the pubsub emulator does not exist or is not running.
++  functions[australia-southeast2-onBookingWritten]: firestore function initialized.
++  functions[australia-southeast2-onBookingCreated]: firestore function initialized.
++  functions[australia-southeast2-onBookingUpdated]: firestore function initialized.
+i  Running script: npx playwright test -c e2e/playwright.config.ts e2e/05-features.spec.ts
+
+Running 3 tests using 1 worker
+
+i  functions: Loaded environment variables from .env.demo-sua-e2e.
+i  functions: Loaded environment variables from .env.demo-sua-e2e.
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 797.2368ms
+i  functions: Loaded environment variables from .env.demo-sua-e2e.
+i  functions: Beginning execution of "australia-southeast1-joinWaitlist"
+i  functions: Finished "australia-southeast1-joinWaitlist" in 3.4813ms
+i  functions: Beginning execution of "australia-southeast1-joinWaitlist"
+>  {"verifications":{"app":"MISSING","auth":"MISSING"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+i  functions: Finished "australia-southeast1-joinWaitlist" in 736.7984ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 1045.3864ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 71.1514ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 51.4553ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 64.3088ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 51.8545ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 78.9585ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 60.6608ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 60.5908ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 49.4858ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 62.8167ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 64.4087ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 78.7619ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 49.6732ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+  ✓  1 e2e\05-features.spec.ts:15:1 › TC-034 a client can join the waitlist for a full day and the owner sees them (10.6s)
+i  functions: Finished "australia-southeast2-onBookingWritten" in 61.9094ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 49.1672ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 49.5769ms
+i  functions: Loaded environment variables from .env.demo-sua-e2e.
+i  functions: Loaded environment variables from .env.demo-sua-e2e.
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 15.8203ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 50.537ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 4.0849ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 50.4863ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 3.1948ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 37.4717ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.6784ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 43.9202ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 3.1958ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 56.1242ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.3434ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 57.843ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.1231ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 48.3335ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.4737ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 56.4919ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 3.1471ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 48.8462ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.4656ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 55.4922ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.3307ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 47.4457ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.767ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 55.7728ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 1.6827ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 62.335ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 2.3072ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 55.8575ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 1.9296ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 39.8752ms
+i  functions: Beginning execution of "australia-southeast2-onBookingUpdated"
+i  functions: Finished "australia-southeast2-onBookingUpdated" in 1.9852ms
+i  functions: Beginning execution of "australia-southeast1-createBookingRequest"
+i  functions: Finished "australia-southeast1-createBookingRequest" in 3.9876ms
+i  functions: Beginning execution of "australia-southeast1-createBookingRequest"
+>  {"verifications":{"app":"MISSING","auth":"MISSING"},"logging.googleapis.com/labels":{"firebase-log-type":"callable-request-verification"},"severity":"DEBUG","message":"Callable request verification passed"}
+i  functions: Finished "australia-southeast1-createBookingRequest" in 883.2039ms
+i  functions: Beginning execution of "australia-southeast2-onBookingWritten"
+i  functions: Finished "australia-southeast2-onBookingWritten" in 47.7857ms
+i  functions: Beginning execution of "australia-southeast2-onBookingCreated"
+i  functions: Finished "australia-southeast2-onBookingCreated" in 33.1849ms
+  ✓  2 e2e\05-features.spec.ts:46:1 › TC-035 the owner is notified of a new online booking, and the notification opens it (8.6s)
+  ✓  3 e2e\05-features.spec.ts:66:1 › TC-036 closing a date in Manage -> Opening hours makes it unbookable for customers (5.1s)
+
+  3 passed (31.4s)
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  functions: Stopping Functions Emulator
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  storage: Stopping Storage Emulator
+i  eventarc: Stopping Eventarc Emulator
+i  tasks: Stopping Cloud Tasks Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+EXIT 0

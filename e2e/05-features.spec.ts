@@ -39,7 +39,7 @@ test("TC-034 a client can join the waitlist for a full day and the owner sees th
   // the owner sees it on the Bookings page's waitlist panel
   const { page: owner } = await newAdminPage(browser);
   await owner.goto("/admin/bookings");
-  await expect(owner.getByText("Wanda Waitlist")).toBeVisible();
+  await expect(owner.getByText("Wanda Waitlist", { exact: true })).toBeVisible();
   await owner.context().close();
 });
 
