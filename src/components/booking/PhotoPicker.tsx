@@ -3,7 +3,7 @@
 // pictures, up to two photos each, and "Hide my face" with a cover the client places. Nothing
 // is sent from here; the photos go after the request is accepted.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { MAX_PHOTOS_PER_SLOT, PHOTO_CONSENT_LINE, PHOTO_SLOTS, type PhotoSettings, type PhotoSlotId } from "../../lib/photos";
 import { DEFAULT_COVER, drawPhoto, guessCover, loadImage, type FaceCover } from "../../lib/imagePrep";
 
@@ -17,7 +17,7 @@ export interface ChosenPhoto {
 interface Props {
   settings: PhotoSettings;
   photos: ChosenPhoto[];
-  onChange: (photos: ChosenPhoto[]) => void;
+  onChange: Dispatch<SetStateAction<ChosenPhoto[]>>;
 }
 
 const BUTTON: React.CSSProperties = {
@@ -31,7 +31,16 @@ const BUTTON: React.CSSProperties = {
   fontSize: "0.85rem",
 };
 
-const Preview = ({ photo, label, onCover, onRemove }: { photo: ChosenPhoto; label: string; onCover: (c: FaceCover | null) => void; onRemove: () => void }) => {
+interface PreviewProps {
+  photo: ChosenPhoto;
+  label: string;
+  onCover: (c: FaceCover | null) => void;
+  /** moves the cover only if the client has not touched it since it was put on */
+  onFound: (c: FaceCover) => void;
+  onRemove: () => void;
+}
+
+const Preview = ({ photo, label, onCover, onFound, onRemove }: PreviewProps) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -47,10 +56,13 @@ const Preview = ({ photo, label, onCover, onRemove }: { photo: ChosenPhoto; labe
     };
   }, [photo.file, photo.cover]);
 
+  // The cover goes on at once, so pressing send straight away can never send the face
+  // uncovered; where the browser can find the face, the cover then moves to it
   const toggle = async (on: boolean) => {
     if (!on) return onCover(null);
+    onCover(DEFAULT_COVER);
     const guess = await loadImage(photo.file).then(guessCover).catch(() => null);
-    onCover(guess ?? DEFAULT_COVER);
+    if (guess) onFound(guess);
   };
 
   const slider = (name: string, key: keyof FaceCover, min: number) => (
@@ -137,8 +149,9 @@ const PhotoPicker = ({ settings, photos, onChange }: Props) => (
                 key={p.key}
                 photo={p}
                 label={label}
-                onCover={(cover) => onChange(photos.map((x) => (x.key === p.key ? { ...x, cover } : x)))}
-                onRemove={() => onChange(photos.filter((x) => x.key !== p.key))}
+                onCover={(cover) => onChange((all) => all.map((x) => (x.key === p.key ? { ...x, cover } : x)))}
+                onFound={(cover) => onChange((all) => all.map((x) => (x.key === p.key && x.cover === DEFAULT_COVER ? { ...x, cover } : x)))}
+                onRemove={() => onChange((all) => all.filter((x) => x.key !== p.key))}
               />
             ))}
           </div>
