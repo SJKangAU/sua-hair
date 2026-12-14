@@ -48,8 +48,15 @@ test("TC-187 a client's photo reaches staff, and only once the owner asks for ph
   await throughCallStep(page);
 
   await expect.poll(async () => (await readCollection("bookings"))[0]?.photos).toEqual(["current-0"]);
-  await gotoToday(owner, DAY);
+  // the public, who could guess or see a booking id, is given nothing
   const id = (await readCollection("bookings"))[0].id;
+  const refused = await page.request.post("http://127.0.0.1:5001/demo-sua-e2e/australia-southeast1/getBookingPhotos", {
+    data: { data: { bookingId: id } },
+  });
+  expect(refused.status()).toBe(403);
+  expect(await refused.text()).toContain("PERMISSION_DENIED");
+
+  await gotoToday(owner, DAY);
   await owner.goto(`/admin/today?date=${DAY}&booking=${id}`);
   await tap(owner.getByRole("dialog").getByTestId("show-photos"));
   await expect(owner.getByRole("img", { name: "Client's hair now" })).toBeVisible();
