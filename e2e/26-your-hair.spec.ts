@@ -8,7 +8,7 @@
 //   - each service shows a built-in illustration, or the owner's own picture (uploaded to Storage)
 import { expect, test, type Page } from "@playwright/test";
 import { connectEnv, insertBooking, readCollection, seedEmulator } from "./seed";
-import { pickDate, slotButton, tap, upcoming } from "./helpers";
+import { pickDate, slotButton, tap, upcoming, throughCallStep } from "./helpers";
 import { gotoToday, newAdminPage } from "./admin";
 
 test.use({ viewport: { width: 1300, height: 1500 } });
@@ -52,6 +52,7 @@ async function finishBooking(page: Page): Promise<void> {
   await page.getByPlaceholder("Your full name").fill("Hana Hairdetails");
   await page.locator("#booking-consent").evaluate((el: HTMLInputElement) => el.click());
   await tap(page.getByRole("button", { name: "Request Booking" }));
+  await throughCallStep(page);
   await expect(page.getByRole("heading", { name: /Request received/ })).toBeVisible();
   // item 15: the total is a starting price, and the note says the final price comes later
   await expect(page.getByTestId("confirmation-total")).toHaveText(/^from \$/);

@@ -6,7 +6,7 @@
 // the client's record, and a stylist reads the answers but cannot edit them. TC-157 .. TC-159.
 import { expect, test, type Page } from "@playwright/test";
 import { connectEnv, readCollection, seedEmulator } from "./seed";
-import { submitDetails, tap, toDetailsStep, upcoming } from "./helpers";
+import { submitDetails, tap, toDetailsStep, upcoming, throughCallStep } from "./helpers";
 import { gotoToday, newAdminPage } from "./admin";
 
 test.use({ viewport: { width: 1300, height: 1500 } });
@@ -73,9 +73,10 @@ test("TC-157 a colour service asks the colour questions, is not bookable until t
   await answerQuestions(page, { dyeReaction: "yes", healthNotes: "Sensitive scalp" });
   await expect(send).toBeEnabled();
   await tap(send);
+  await throughCallStep(page);
 
   await expect(page.getByRole("heading", { name: /Request received/ })).toBeVisible(); // not "Booked", though the service confirms automatically
-  await expect(page.getByText("We will call you to talk through your colour")).toBeVisible();
+  await expect(page.getByText("We aim to call you")).toBeVisible();
 
   const bookings = await readCollection("bookings");
   expect(bookings).toHaveLength(1);
@@ -117,12 +118,15 @@ test("TC-159 the owner sees 'Call needed', the answers and the number; allergy n
   await cp.locator("#booking-consent").evaluate((el: HTMLInputElement) => el.click());
   await answerQuestions(cp, { dyeReaction: "yes", healthNotes: "Sensitive scalp" });
   await tap(cp.getByRole("button", { name: "Request Booking" }));
+  await throughCallStep(cp);
   await expect(cp.getByRole("heading", { name: /Request received/ })).toBeVisible();
   await customer.close();
 
   const { page } = await newAdminPage(browser);
   await page.goto("/admin/approvals");
   await expect(page.getByTestId("call-needed")).toBeVisible();
+  // the large call alert sits over the page until someone takes the call or puts it off
+  await page.getByTestId("call-alert").getByRole("button", { name: "Not me" }).click();
 
   // the Approvals panel: this service is always held, so its switch is locked
   await page.getByTestId("service-approval-toggle").click();

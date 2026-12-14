@@ -178,6 +178,18 @@ export async function submitDetails(
   await tap(page.getByRole("button", { name: "Request Booking" }));
 }
 
+/** A booking the salon rings about goes through the notice and "When should we call you?"
+ *  before the last screen: leaves both without choosing (as soon as possible). Does nothing
+ *  for a booking that needs no call. */
+export async function throughCallStep(page: Page): Promise<void> {
+  const flow = page.getByTestId("call-flow");
+  await expect(flow.or(page.getByRole("heading", { name: /Request received|Booked/ }))).toBeVisible();
+  if (!(await flow.isVisible())) return;
+  await page.getByRole("button", { name: "I understand" }).click();
+  await tap(page.getByRole("button", { name: "Skip" }));
+  await page.getByRole("button", { name: "Leave anyway" }).click();
+}
+
 /** The whole customer flow through to the "request received" screen. */
 export async function bookOnline(page: Page, b: OnlineBooking): Promise<void> {
   await toDetailsStep(page, b);
