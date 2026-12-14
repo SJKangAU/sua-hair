@@ -8,6 +8,7 @@ import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import useAuth from "../../hooks/useAuth";
 import Modal from "../ui/Modal";
+import BookingPhotos from "../admin/BookingPhotos";
 import { callErrorText, claimCall, recordCallOutcome } from "../../lib/callApi";
 import {
   MAX_CALL_NOTE,
@@ -175,6 +176,7 @@ const CallCentre = () => {
               return (
                 <li key={c.id} style={{ border: "1px solid var(--border)", borderLeft: `6px solid ${URGENCY[callUrgency(c, now)]}`, borderRadius: 10, padding: "0.75rem 1rem" }}>
                   <Details call={c} now={now} />
+                  <BookingPhotos bookingId={c.id} />
                   {c.attempts > 0 && <div>Tried {c.attempts} time{c.attempts > 1 ? "s" : ""}{c.outcomeNote ? `: ${c.outcomeNote}` : ""}</div>}
                   {c.status === "unreachable" && <div style={{ color: URGENCY.late }}>Not reached. Text or email them to ring the salon.</div>}
                   {c.status === "claimed" && <div>{mine ? "You are calling" : `${c.claimedByName ?? "Someone"} is calling`}</div>}

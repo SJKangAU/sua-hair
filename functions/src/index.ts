@@ -54,6 +54,8 @@ import { SALON } from "./salon";
 import { clickSendTransport, inEmulator, outboxTransport, type SmsTransport } from "./sms/provider";
 import { sendBookingSmsCore, sendTestSmsCore } from "./sms/send";
 import { callerRole, requireCapability, requireOwner } from "./guards";
+import { getStorage } from "firebase-admin/storage";
+import { bookingPhotosCore, forgetBookingExtras, purgeOldPhotosCore, uploadPhotoCore, type PhotoStore } from "./photos";
 import {
   sendWinBackCore,
   unsubscribeMarketingCore,
@@ -80,6 +82,22 @@ import { bookingInstant, localDateString } from "./time";
 
 initializeApp();
 const db = getFirestore();
+
+const photoStore: PhotoStore = {
+  save: (path, bytes) =>
+    getStorage().bucket().file(path).save(bytes, { contentType: "image/jpeg", resumable: false }),
+  read: async (path) => {
+    const file = getStorage().bucket().file(path);
+    return (await file.exists())[0] ? (await file.download())[0] : null;
+  },
+  remove: async (path) => {
+    await getStorage().bucket().file(path).delete({ ignoreNotFound: true });
+  },
+  list: async (prefix) => {
+    const [files] = await getStorage().bucket().getFiles({ prefix });
+    return files.map((f) => ({ path: f.name, createdAt: Date.parse(String(f.metadata.timeCreated)) }));
+  },
+};
 
 // ── Email configuration ─────────────────────────────────────────────────────
 // RESEND_API_KEY is a Secret Manager secret:
@@ -435,6 +453,26 @@ const staffCallCommand = <R>(core: (db: Firestore, raw: unknown, ctx: StaffConte
 export const claimCall = staffCallCommand(claimCallCore);
 export const recordCallOutcome = staffCallCommand(recordCallOutcomeCore);
 
+/** uploadBookingPhoto - public. One photo at a time, with the token from the client's own request. */
+export const uploadBookingPhoto = onCall({ region: REGION, maxInstances: 10 }, async (request) => {
+  requireAppCheck(request);
+  return run(() => uploadPhotoCore(db, photoStore, request.data, { now: Date.now(), ip: callerIp(request) }));
+});
+
+/** getBookingPhotos - any signed-in staff member (anyone may take the call about them). */
+export const getBookingPhotos = onCall({ region: REGION, maxInstances: 10 }, async (request) => {
+  if (!(await callerRole(db, request))) throw new HttpsError("permission-denied", "Only salon staff can see photos.");
+  return run(() => bookingPhotosCore(db, photoStore, request.data));
+});
+
+/** purgeOldPhotos - nightly: photos are kept for twelve months. */
+export const purgeOldPhotos = onSchedule(
+  { schedule: "45 3 * * *", timeZone: SALON.timeZone, region: REGION, timeoutSeconds: 300 },
+  async () => {
+    console.log(`Deleted ${await purgeOldPhotosCore(db, photoStore, Date.now())} old photo(s).`);
+  },
+);
+
 /**
  * getManagedBooking / listChangeSlots / cancelManagedBooking / requestBookingChange - public, for the
  * customer's link to change or cancel their own booking (FR-028). The secret in the link is
@@ -668,6 +706,17 @@ export const exportClientData = ownerClientCommand("export client data", exportC
 export const onBookingWritten = onDocumentWritten(
   { document: "bookings/{bookingId}", region: FIRESTORE_REGION },
   async (event) => {
+    try {
+      await forgetBookingExtras(
+        db,
+        photoStore,
+        event.params.bookingId,
+        event.data?.before.exists ? event.data.before.data() : undefined,
+        event.data?.after.exists ? event.data.after.data() : undefined,
+      );
+    } catch (err) {
+      console.error("Removing a booking's photos failed:", err instanceof Error ? err.message : "error");
+    }
     try {
       await callSyncCore(db, event.params.bookingId, event.data?.after.exists ? event.data.after.data() : undefined);
     } catch (err) {

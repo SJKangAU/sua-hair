@@ -291,3 +291,7 @@ The trust-boundary release is already live, so this change only **widens** acces
 ## Call-back requests (DEC-079, DEC-080): what to add to the order above
 
 No new index. **Rules first** (`--only firestore:rules`, adds `calls`: staff read, no client write), then the **app** (push `main`), then the **functions** last (`saveCallPreference`, `claimCall`, `recordCallOutcome`; booking now creates calls). Not functions before the app: the new approve step refuses a request waiting for its call, and the old app has no Calls to make screen to record it on. The new app with the old functions simply behaves as before. Bookings with a hair answer marked "needs a call", a colour consultation, or a ticked service now wait for a call instead of confirming on the spot.
+
+## Client hair photos (DEC-081, DEC-082): what to add to the order above
+
+No rules or index change. Deploy the **app** first, then the **functions** (`uploadBookingPhoto`, `getBookingPhotos`, `purgeOldPhotos`), then switch it on under Manage, **Client photos**. Storage must already be enabled (FR-040). Check once on a real iPhone and Android phone: take a photo, cover the face, send, and open it from the booking. The functions' service account needs read and write on the default Storage bucket (the default one has it).

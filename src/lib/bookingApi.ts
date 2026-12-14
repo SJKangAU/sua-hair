@@ -90,6 +90,8 @@ export interface BookingRequestInput {
   consent: true;
   /** Ticked the optional box to hear about coming back (FR-030) */
   marketingConsent?: true;
+  /** the client chose hair photos, sent once the request is accepted */
+  withPhotos?: true;
   /** the colour consultation answers, required when a chosen service asks for them */
   consultation?: Consultation;
   /** the "Your hair" picks, required when a chosen service asks for them */
@@ -124,6 +126,8 @@ export interface BookingRequestResult {
   needsConsultation?: boolean;
   /** the salon rings first: the token lets this client say when */
   call?: { token: string };
+  /** lets this client's photos be uploaded to the booking */
+  photoUpload?: { token: string };
 }
 
 export const createBookingRequest = (input: BookingRequestInput) =>

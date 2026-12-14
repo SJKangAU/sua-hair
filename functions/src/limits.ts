@@ -49,6 +49,8 @@ export const LIMITS = {
   winBackSendPerDay: { max: 10, windowMs: 24 * HOUR },
   winBackListPerHour: { max: 60, windowMs: HOUR },
   unsubscribePerIp: { max: 60, windowMs: HOUR },
+  // up to four photos a booking; a shared address books several people
+  photoPerIp: { max: 40, windowMs: HOUR },
 } as const satisfies Record<string, Limit>;
 
 export const hashKey = (value: string): string =>

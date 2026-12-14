@@ -76,6 +76,7 @@ import { clientIdOfBooking, planClientWrite } from "./clients";
 import { runTx } from "./tx";
 import { LIMITS, consumeRateLimit } from "./limits";
 import { callSettingsFrom } from "../../src/lib/calls";
+import { photoSettingsFrom } from "../../src/lib/photos";
 import { newCallDoc } from "./calls";
 
 export interface CommandContext {
@@ -378,6 +379,8 @@ export interface BookingRequestResult {
   holdExpiresAt: string;
   /** the salon rings before confirming: the token lets this client say when (for one hour) */
   call?: { token: string };
+  /** the client chose photos: the token lets them be uploaded to this booking (for one hour) */
+  photoUpload?: { token: string };
 }
 
 const summarise = (id: string, b: Booking, assigned: boolean): BookingRequestResult => ({
@@ -399,6 +402,7 @@ const summarise = (id: string, b: Booking, assigned: boolean): BookingRequestRes
   holdExpiresAt: b.status === "confirmed" ? "" : (b.holdExpiresAt ?? ""),
   ...(b.needsConsultation ? { needsConsultation: true } : {}),
   ...(b.callToken ? { call: { token: b.callToken } } : {}),
+  ...(b.photoToken ? { photoUpload: { token: b.photoToken } } : {}),
 });
 
 const priceFor = (service: Service, level: Stylist["level"]): number => {
@@ -482,6 +486,13 @@ export const createBookingRequestCore = async (
     (consultationNeeded ||
       hair?.callFlagged === true ||
       services.some((s) => callSettings.triggerServiceIds.includes(s.id)));
+  // Photos are only taken for colour and perm work, and only while the owner has them switched on
+  const photosWanted =
+    !options.replaces &&
+    typeof raw === "object" &&
+    (raw as { withPhotos?: unknown }).withPhotos === true &&
+    (consultationNeeded || services.some((s) => s.askHairDetails === true)) &&
+    photoSettingsFrom((await db.doc("salonSettings/photoSettings").get()).data()).enabled;
   const phases: Phase[] = combinePhases(services);
   const totals = phaseTotals(phases);
   if (totals.activeTime <= 0 || totals.totalTime <= 0 || totals.totalTime > MAX_TOTAL_MINUTES) {
@@ -668,6 +679,7 @@ export const createBookingRequestCore = async (
           ? { confirmedAt: iso(ctx.now), history: [historyEntry(ctx.now, "Confirmed automatically", "confirmed")] }
           : { holdExpiresAt }),
         manageToken: newManageToken(),
+        ...(photosWanted ? { photoToken: newManageToken() } : {}),
         ...(callNeeded ? { callStatus: "needed" as const, callToken: newManageToken() } : {}),
         // the optional tick-box; a move of an existing booking carries no new consent
         ...(input.marketingConsent && !old ? { marketingConsent: true } : {}),

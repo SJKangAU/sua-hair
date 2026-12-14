@@ -32,6 +32,7 @@ import StatusIcon from "../../ui/StatusIcon";
 import PhaseBar from "./PhaseBar";
 import ConsultationSection from "./ConsultationSection";
 import HairAnswers from "../HairAnswers";
+import BookingPhotos from "../BookingPhotos";
 import PhasesEditor from "../PhasesEditor";
 import BookingHistory from "./BookingHistory";
 import RescheduleForm from "./RescheduleForm";
@@ -611,6 +612,12 @@ const DrawerContent = ({
           <HairAnswers hair={booking.hair} />
         </Section>
       )}
+
+        {booking.photos && booking.photos.length > 0 && (
+          <Section title="Their photos">
+            <BookingPhotos key={booking.id} bookingId={booking.id} />
+          </Section>
+        )}
 
       {/* ── Service ── */}
       {isService ? (

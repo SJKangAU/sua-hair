@@ -78,6 +78,7 @@ export const bookingConverter: FirestoreDataConverter<Booking> = {
       hair: d.hair && typeof d.hair === "object" && Array.isArray(d.hair.sections) ? d.hair : undefined,
       // the salon rings before confirming: approval waits, and the owner is asked before skipping it
       callStatus: d.callStatus,
+      photos: Array.isArray(d.photos) ? d.photos : undefined,
       createdAt: d.createdAt ?? "",
     };
   },

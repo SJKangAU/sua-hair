@@ -42,6 +42,9 @@ import DetailsStep from "./DetailsStep";
 import BookingSummarySheet from "./BookingSummarySheet";
 import BookingConfirmation from "./BookingConfirmation";
 import CallFlow from "./CallFlow";
+import PhotoPicker, { type ChosenPhoto } from "./PhotoPicker";
+import PhotoUpload from "./PhotoUpload";
+import usePhotoSettings from "../../hooks/usePhotoSettings";
 import { windowForCallTime } from "../../lib/calls";
 import BookingAside from "./BookingAside";
 import type { FirestoreService } from "../../hooks/useServices";
@@ -138,6 +141,9 @@ const BookingForm = () => {
   // "Your hair": current and desired hair picks (only used when a chosen service asks for them)
   const [hair, setHair] = useState<HairAnswersInput>({});
   const { config: hairConfig } = useHairOptions();
+  // Hair photos: chosen here, sent only after the request is accepted
+  const [photos, setPhotos] = useState<ChosenPhoto[]>([]);
+  const { settings: photoSettings } = usePhotoSettings();
 
   const [errors, setErrors] = useState<{
     name?: string;
@@ -174,6 +180,7 @@ const BookingForm = () => {
   const hairKinds = serviceKindsOf(selectedServices.map((s) => s.category));
   const hairParts = hairConfig.sections.filter((s) => visibleQuestions(s, hairKinds).length > 0);
   const hairNeeded = asksHair && hairParts.length > 0;
+  const photosOffered = photoSettings.enabled && (asksHair || consultationNeeded);
   const hairChecked = checkHairAnswers(hair, hairConfig, hairKinds);
   const hairPartIndex = step === 1.5 ? 0 : step === 1.75 ? 1 : -1;
   const lastHairStep = hairParts.length > 1 ? 1.75 : 1.5;
@@ -295,6 +302,7 @@ const BookingForm = () => {
         ...(marketing ? { marketingConsent: true as const } : {}),
         ...(consultationNeeded && consultationChecked.ok ? { consultation: consultationChecked.value } : {}),
         ...(asksHair ? { hair } : {}),
+        ...(photosOffered && photos.length > 0 ? { withPhotos: true as const } : {}),
         requestId: requestIdRef.current,
       });
       setReceived({ result, customerName: customerName.trim() });
@@ -340,6 +348,7 @@ const BookingForm = () => {
     setConsent(false);
     setMarketing(false);
     setHair({});
+    setPhotos([]);
     setErrors({});
   };
 
@@ -349,6 +358,9 @@ const BookingForm = () => {
     return (
       <div className="bk-shell bk-shell--single">
         <div className="bk-card">
+          {received.result.photoUpload && photos.length > 0 && (
+            <PhotoUpload bookingId={received.result.bookingId} token={received.result.photoUpload.token} photos={photos} />
+          )}
           {call && callWhen === null ? (
             <CallFlow
               bookingId={received.result.bookingId}
@@ -469,6 +481,7 @@ const BookingForm = () => {
               onMarketingChange={setMarketing}
             />
           )}
+          {step === 3 && photosOffered && <PhotoPicker settings={photoSettings} photos={photos} onChange={setPhotos} />}
         </div>
       </div>
 

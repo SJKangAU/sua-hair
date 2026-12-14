@@ -30,6 +30,10 @@ const PrivacyPolicyPage = () => {
       <p>When you make a booking, we collect:</p>
       <ul>
         <li>Your name</li>
+        <li>
+          Photos of your hair, only if you choose to add them. They are seen only by our staff and
+          deleted after 12 months, or sooner if you ask us to delete your details.
+        </li>
         <li>Your mobile phone number</li>
         <li>
           Your email address, if you choose to provide one (used only to send

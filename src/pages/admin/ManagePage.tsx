@@ -18,6 +18,7 @@ import HairOptionsEditor from "../../components/admin/manage/HairOptionsEditor";
 import EmailSettings from "../../components/admin/manage/EmailSettings";
 import SmsSettings from "../../components/admin/manage/SmsSettings";
 import CallSettingsEditor from "../../components/admin/manage/CallSettingsEditor";
+import PhotoSettingsEditor from "../../components/admin/manage/PhotoSettingsEditor";
 import ClientImport from "../../components/admin/manage/ClientImport";
 import BookingImport from "../../components/admin/manage/BookingImport";
 import ClientBackfill from "../../components/admin/manage/ClientBackfill";
@@ -67,6 +68,13 @@ const SECTIONS: Section[] = [
     label: "Calls & popups",
     ownerOnly: true,
     render: (cb) => <CallSettingsEditor {...cb} />,
+  },
+  {
+    // Whether clients are asked for hair photos, and the slots (salonSettings/photoSettings)
+    id: "photos",
+    label: "Client photos",
+    ownerOnly: true,
+    render: (cb) => <PhotoSettingsEditor {...cb} />,
   },
   {
     // Who can sign in, and whose clients each stylist may open (FR-025)
