@@ -61,6 +61,7 @@ import { useSalonData } from "../../../context/SalonDataContext";
 import { formatDisplayDate } from "../../../lib/dates";
 import type { Booking, BookingStatus, Phase } from "../../../types";
 import { fromPrice } from "../../../lib/priceLabel";
+import { stylistRequestLabel, stylistRequestOf } from "../../../lib/stylistRequest";
 
 interface Props {
   bookingId: string;
@@ -574,7 +575,19 @@ const DrawerContent = ({
           <Row label="Time">
             {booking.time} – {endTime}
           </Row>
-          <Row label="Stylist">{booking.stylistName}</Row>
+          <Row label="Stylist">
+            {booking.stylistName}
+            {stylistRequestLabel(booking) && (
+              <span
+                data-testid="drawer-stylist-request"
+                style={{ marginLeft: 8, fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--ink-muted)" }}
+              >
+                {stylistRequestOf(booking) === "requested"
+                  ? "· Client asked for them, keep with them"
+                  : "· Client doesn't mind who"}
+              </span>
+            )}
+          </Row>
         </div>
         {rescheduling && (
           <RescheduleForm

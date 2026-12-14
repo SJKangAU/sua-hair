@@ -110,7 +110,7 @@ const HairStep = ({ sections, kinds, partIndex, partCount, value, onChange }: Pr
                     {q.help}
                   </p>
                 )}
-                <div style={{ display: "grid", gridTemplateColumns: `repeat(${columnsFor(q.options.length)}, minmax(0, 1fr))`, gap: "0.5rem" }}>
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${columnsFor(q.options.length)}, minmax(0, 1fr))`, gap: "0.75rem" }}>
                   {q.options.map((o, oi) => {
                     const on = picksOf(value, section.id, q.id).includes(o.id);
                     const cols = columnsFor(q.options.length);
@@ -128,8 +128,8 @@ const HairStep = ({ sections, kinds, partIndex, partCount, value, onChange }: Pr
                           flexDirection: "column",
                           alignItems: "center",
                           gap: "0.375rem",
-                          padding: "0.75rem 0.5rem",
-                          borderRadius: 10,
+                          padding: "1.25rem 0.75rem",
+                          borderRadius: 14,
                           cursor: "pointer",
                           fontFamily: "var(--font-body)",
                           gridColumn: alone ? "1 / -1" : undefined,
@@ -143,9 +143,9 @@ const HairStep = ({ sections, kinds, partIndex, partCount, value, onChange }: Pr
                         <span
                           style={{ background: "var(--surface)", color: "var(--ink)", borderRadius: 10, padding: 4, display: "inline-flex" }}
                         >
-                          <HairVisualView visual={o.visual} size={40} />
+                          <HairVisualView visual={o.visual} size={64} />
                         </span>
-                        <span style={{ fontSize: "var(--text-xs)", fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: 1.25 }}>
+                        <span style={{ fontSize: "var(--text-base)", fontWeight: on ? 600 : 400, textAlign: "center", lineHeight: 1.25 }}>
                           {o.label}
                         </span>
                       </button>

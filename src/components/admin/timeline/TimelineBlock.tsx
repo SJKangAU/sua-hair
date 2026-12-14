@@ -42,6 +42,7 @@ import {
 } from "../../../lib/scheduling";
 import type { Booking } from "../../../types";
 import { hairOneLine } from "../../../lib/hairProfile";
+import { stylistRequestOf } from "../../../lib/stylistRequest";
 
 export interface RestBand {
   topPx: number;
@@ -454,6 +455,11 @@ const TimelineBlock = ({
             lineHeight: 1.3,
           }}
         >
+          {stylistRequestOf(booking) === "requested" && (
+            <span data-testid="timeline-requested" title={`Requested ${booking.stylistName} by name`}>
+              ★{" "}
+            </span>
+          )}
           {booking.serviceName}
         </p>
 

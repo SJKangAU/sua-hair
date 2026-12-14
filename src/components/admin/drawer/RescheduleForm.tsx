@@ -24,6 +24,7 @@ import { formatWhen } from "../../../lib/bookingHistory";
 import { isSameSlot } from "../../../lib/reschedule";
 import { todayString } from "../../../lib/dates";
 import type { Booking } from "../../../types";
+import { reassignWarning } from "../../../lib/stylistRequest";
 
 interface Props {
   booking: Booking;
@@ -112,6 +113,8 @@ const RescheduleForm = ({ booking, onDone }: Props) => {
   const canMove = !unchanged && !clash && !!date && !!time && !saving;
 
   const handleMove = async () => {
+    const warning = reassignWarning(booking, stylistId, stylistName);
+    if (warning && !window.confirm(warning)) return;
     setSaving(true);
     setError(null);
     try {

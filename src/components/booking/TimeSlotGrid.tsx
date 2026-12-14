@@ -27,12 +27,15 @@ const GRID_CSS = `
   .bk-slot-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
+    gap: 0.625rem;
   }
-  @media (max-width: 400px) {
+  @media (max-width: 520px) {
     .bk-slot-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
+  }
+  @media (max-width: 340px) {
+    .bk-slot-grid { grid-template-columns: repeat(2, 1fr); }
   }
 `;
 
@@ -70,7 +73,7 @@ const SkeletonSlots = () => (
         <SectionLabel label={label} />
         <div className="bk-slot-grid">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="bk-skeleton" style={{ height: "44px" }} />
+            <div key={i} className="bk-skeleton" style={{ height: "56px" }} />
           ))}
         </div>
       </div>
@@ -179,15 +182,15 @@ const TimeSlotGrid = ({
         }`}
         aria-pressed={isSelected}
         style={{
-          padding: "0.6rem 0.25rem",
-          minHeight: "44px", // touch target minimum
+          padding: "0.75rem 0.25rem",
+          minHeight: "56px",
           textAlign: "center",
           border: `1.5px solid ${isSelected ? "var(--ink)" : "var(--border)"}`,
-          borderRadius: "8px",
+          borderRadius: "12px",
           cursor: unavailable ? "default" : "pointer",
           background: isSelected ? "var(--ink)" : "var(--surface)",
-          fontSize: "var(--text-sm)",
-          fontWeight: isSelected ? 600 : 400,
+          fontSize: "var(--text-md)",
+          fontWeight: isSelected ? 600 : 500,
           color: isSelected
             ? "var(--surface)"
             : unavailable

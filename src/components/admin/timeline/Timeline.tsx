@@ -55,6 +55,7 @@ import type { Phase } from "../../../types";
 import TimelineColumn, { type ColumnStylist } from "./TimelineColumn";
 import NowLine from "./NowLine";
 import type { Booking } from "../../../types";
+import { reassignWarning } from "../../../lib/stylistRequest";
 
 interface Props {
   onBlockClick: (booking: Booking) => void;
@@ -197,6 +198,13 @@ const Timeline = ({ onBlockClick, onCreateRange, selectedDate }: Props) => {
       time: booking.time,
       stylistId: booking.stylistId,
     };
+    // The client asked for this stylist by name: warn, and let staff go ahead on purpose
+    const warning = reassignWarning(
+      booking,
+      next.stylistId,
+      stylists.find((s) => s.id === next.stylistId)?.name ?? "another stylist",
+    );
+    if (warning && !window.confirm(warning)) return;
     try {
       await rescheduleBooking(booking.id, next);
       const who =

@@ -17,6 +17,7 @@ import { describePhases, resolvePhases } from "../../lib/bookingPhases";
 import { useState } from "react";
 import { fromPrice } from "../../lib/priceLabel";
 import ServiceArt from "./ServiceArt";
+import TileCheck from "./TileCheck";
 import type { FirestoreService } from "../../hooks/useServices";
 
 interface Props {
@@ -36,35 +37,6 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const categoryLabel = (key: string) =>
   CATEGORY_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
-
-const CheckCircle = ({ selected }: { selected: boolean }) => (
-  <div
-    style={{
-      width: 26,
-      height: 26,
-      borderRadius: "50%",
-      background: selected ? "var(--ink)" : "transparent",
-      border: `2px solid ${selected ? "var(--ink)" : "var(--border-strong)"}`,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0,
-      transition: "all 0.15s ease",
-    }}
-  >
-    {selected && (
-      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
-        <path
-          d="M1.5 5.5l2.75 2.75 4.75-4.75"
-          stroke="var(--surface)"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    )}
-  </div>
-);
 
 const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
   // Group services preserving sortOrder within each category
@@ -145,7 +117,7 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
                   justifyContent: "space-between",
                   alignItems: "center",
                   width: "100%",
-                  padding: "0.875rem 0",
+                  padding: "1.15rem 0",
                   background: "none",
                   border: "none",
                   borderTop: `1px solid var(--border)`,
@@ -155,10 +127,8 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
               >
                 <span
                   style={{
-                    fontSize: "var(--text-xs)",
-                    fontWeight: 700,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
+                    fontFamily: "var(--font-display)",
+                    fontSize: "1.4rem",
                     color: "var(--ink)",
                   }}
                 >
@@ -211,81 +181,36 @@ const ServiceStep = ({ selectedIds, onToggle, services }: Props) => {
               {/* Services within category — animated accordion */}
               <div
                 style={{
-                  maxHeight: isOpen ? "2000px" : "0",
+                  maxHeight: isOpen ? "6000px" : "0",
                   overflow: "hidden",
                   transition: "max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1)",
                 }}
               >
-                {catServices.map((service) => {
-                  const isSelected = selectedIds.includes(service.id);
-                  return (
-                    <button
-                      key={service.id}
-                      className="bk-row"
-                      onClick={() => onToggle(service.id)}
-                      aria-pressed={isSelected}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.875rem",
-                        width: "100%",
-                        padding: "0.75rem 0",
-                        background: "none",
-                        border: "none",
-                        borderBottom: `1px solid var(--border)`,
-                        cursor: "pointer",
-                        textAlign: "left",
-                      }}
-                    >
-                      <ServiceArt category={service.category} imageUrl={service.imageUrl} />
-
-                      {/* Service info */}
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p
-                          style={{
-                            margin: 0,
-                            fontSize: "var(--text-base)",
-                            fontWeight: isSelected ? 600 : 400,
-                            color: "var(--ink)",
-                          }}
-                        >
-                          {service.name}
-                        </p>
-                        <p
-                          style={{
-                            margin: "2px 0 0",
-                            fontSize: "var(--text-sm)",
-                            color: "var(--ink-muted)",
-                          }}
-                        >
-                          {service.totalTime} min
-                          {(() => {
-                            const detail = describePhases(resolvePhases(service));
-                            return detail ? ` · ${detail}` : "";
-                          })()}
-                        </p>
-
-                      </div>
-
-                      {/* Price */}
-                      <span
-                        style={{
-                          fontSize: "var(--text-sm)",
-                          fontWeight: 500,
-                          color: "var(--ink)",
-                          flexShrink: 0,
-                          minWidth: "56px",
-                          textAlign: "right",
-                        }}
+                <div className="bk-tiles">
+                  {catServices.map((service) => {
+                    const isSelected = selectedIds.includes(service.id);
+                    const detail = describePhases(resolvePhases(service));
+                    return (
+                      <button
+                        key={service.id}
+                        className="bk-tile"
+                        onClick={() => onToggle(service.id)}
+                        aria-pressed={isSelected}
                       >
-                        {fromPrice(getMinPrice(service))}
-                      </span>
-
-                      {/* Check circle */}
-                      <CheckCircle selected={isSelected} />
-                    </button>
-                  );
-                })}
+                        <ServiceArt category={service.category} imageUrl={service.imageUrl} tile />
+                        <TileCheck selected={isSelected} />
+                        <span className="bk-tile-body">
+                          <span className="bk-tile-name">{service.name}</span>
+                          <span className="bk-tile-meta">
+                            {service.totalTime} min
+                            {detail ? ` · ${detail}` : ""}
+                          </span>
+                          <span className="bk-tile-price">{fromPrice(getMinPrice(service))}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           );

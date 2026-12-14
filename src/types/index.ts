@@ -75,6 +75,7 @@ export interface Stylist {
   level: "director" | "senior" | "junior";
   status: "active" | "inactive";
   instagram?: string;
+  photoUrl?: string; // picture on the booking page (Manage, Stylists)
   startDate: string;
   isTrainer: boolean;
   order?: number; // owner-chosen display order; missing = after the ordered ones

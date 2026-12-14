@@ -18,11 +18,14 @@
 import { useState } from "react";
 import { useSalonData } from "../../context/SalonDataContext";
 import useBookingAvailability from "../../hooks/useBookingAvailability";
+import useFirstAvailable from "../../hooks/useFirstAvailable";
 import { todayString, parseLocalDate } from "../../lib/dates";
+import type { FirstSlot } from "../../lib/firstAvailable";
 import type { Phase } from "../../types";
 
 import MonthCalendar from "./MonthCalendar";
 import TimeSlotGrid from "./TimeSlotGrid";
+import TileCheck from "./TileCheck";
 
 interface Props {
   stylistId: string;
@@ -38,54 +41,29 @@ interface Props {
   onTimeSelect: (time: string) => void;
 }
 
-const RadioCircle = ({ selected }: { selected: boolean }) => (
-  <div
-    style={{
-      width: 20,
-      height: 20,
-      borderRadius: "50%",
-      border: `2px solid ${selected ? "var(--ink)" : "var(--border-strong)"}`,
-      background: selected ? "var(--ink)" : "transparent",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0,
-      transition: "all 0.15s ease",
-    }}
-  >
-    {selected && (
-      <div
-        style={{
-          width: 7,
-          height: 7,
-          borderRadius: "50%",
-          background: "var(--surface)",
-        }}
-      />
-    )}
-  </div>
-);
+const Avatar = ({ label, photoUrl }: { label: string; photoUrl?: string }) =>
+  photoUrl ? (
+    <img src={photoUrl} alt="" className="bk-avatar" style={{ objectFit: "cover" }} />
+  ) : (
+    <span aria-hidden="true" className="bk-avatar">
+      {label}
+    </span>
+  );
 
-const Avatar = ({ label }: { label: string }) => (
-  <div
-    aria-hidden="true"
-    style={{
-      width: 38,
-      height: 38,
-      borderRadius: "50%",
-      background: "var(--surface-raised)",
-      color: "var(--ink)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontFamily: "var(--font-display)",
-      fontSize: "1.1rem",
-      flexShrink: 0,
-    }}
-  >
-    {label}
-  </div>
-);
+// "Next: Tue 16 Dec, 10:30 AM" (or "Next: today, ..." / "tomorrow")
+const nextLabel = (slot: FirstSlot | undefined, loading: boolean, today: string): string => {
+  if (!slot) return loading ? "Checking times..." : "No times in the next 2 weeks";
+  const d = parseLocalDate(slot.date);
+  const tomorrow = parseLocalDate(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const day =
+    slot.date === today
+      ? "today"
+      : slot.date === `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`
+      ? "tomorrow"
+      : d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+  return `Next: ${day}, ${slot.time}`;
+};
 
 const StylistDateStep = ({
   stylistId,
@@ -130,6 +108,8 @@ const StylistDateStep = ({
       setViewMonth(m);
     },
   });
+
+  const first = useFirstAvailable(allStylistIds, totalTime, totalActiveTime, phases, serviceHash);
 
   const selectedStylist = stylists.find((s) => s.id === stylistId);
 
@@ -188,97 +168,42 @@ const StylistDateStep = ({
           1 · Choose your stylist
         </p>
 
-        {/* Any Available */}
-        <button
-          className="bk-row"
-          onClick={() => onStylistSelect("any")}
-          aria-pressed={isAny}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.875rem",
-            width: "100%",
-            padding: "0.875rem 0",
-            background: "none",
-            border: "none",
-            borderBottom: `1px solid var(--border)`,
-            cursor: "pointer",
-            textAlign: "left",
-          }}
-        >
-          <Avatar label="★" />
-          <div style={{ flex: 1 }}>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.875rem",
-                fontWeight: isAny ? 600 : 400,
-                color: "var(--ink)",
-              }}
-            >
-              Any Available Stylist
-            </p>
-            <p
-              style={{
-                margin: "2px 0 0",
-                fontSize: "var(--text-sm)",
-                color: "var(--ink-muted)",
-              }}
-            >
-              We'll match you with whoever is free
-            </p>
-          </div>
-          <RadioCircle selected={isAny} />
-        </button>
+        <div className="bk-tiles bk-tiles--people">
+          <button
+            className="bk-tile bk-tile--wide"
+            onClick={() => onStylistSelect("any")}
+            aria-pressed={isAny}
+          >
+            <Avatar label="★" />
+            <span className="bk-tile-body">
+              <span className="bk-tile-name">Any Available Stylist</span>
+              <span className="bk-tile-meta">
+                {first.any ? nextLabel(first.any, false, today) : "We'll match you with whoever is free"}
+              </span>
+            </span>
+            <TileCheck selected={isAny} />
+          </button>
 
-        {/* Individual stylists */}
-        {stylists.map((stylist) => {
-          const isSelected = stylistId === stylist.id;
-          return (
-            <button
-              key={stylist.id}
-              className="bk-row"
-              onClick={() => onStylistSelect(stylist.id)}
-              aria-pressed={isSelected}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.875rem",
-                width: "100%",
-                padding: "0.875rem 0",
-                background: "none",
-                border: "none",
-                borderBottom: `1px solid var(--border)`,
-                cursor: "pointer",
-                textAlign: "left",
-              }}
-            >
-              <Avatar label={stylist.name.charAt(0)} />
-              <div style={{ flex: 1 }}>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: "0.875rem",
-                    fontWeight: isSelected ? 600 : 400,
-                    color: "var(--ink)",
-                  }}
-                >
-                  {stylist.name}
-                </p>
-                <p
-                  style={{
-                    margin: "2px 0 0",
-                    fontSize: "var(--text-sm)",
-                    color: "var(--ink-muted)",
-                  }}
-                >
-                  {stylist.role}
-                </p>
-              </div>
-              <RadioCircle selected={isSelected} />
-            </button>
-          );
-        })}
+          {stylists.map((stylist) => {
+            const isSelected = stylistId === stylist.id;
+            return (
+              <button
+                key={stylist.id}
+                className="bk-tile bk-tile--person"
+                onClick={() => onStylistSelect(stylist.id)}
+                aria-pressed={isSelected}
+              >
+                <Avatar label={stylist.name.charAt(0)} photoUrl={stylist.photoUrl} />
+                <span className="bk-tile-body">
+                  <span className="bk-tile-name">{stylist.name}</span>
+                  <span className="bk-tile-meta">{stylist.role}</span>
+                  <span className="bk-tile-meta bk-tile-next">{nextLabel(first.byStylist[stylist.id], first.loading, today)}</span>
+                </span>
+                <TileCheck selected={isSelected} />
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Calendar section */}

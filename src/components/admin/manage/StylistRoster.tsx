@@ -43,6 +43,7 @@ import type { FirestoreStylist } from "../../../hooks/useStylists";
 import { moveItem, orderUpdates } from "../../../lib/stylistOrder";
 import { STYLIST_COLORS, colorById } from "../../../lib/stylistColors";
 import useStylistColors from "../../../hooks/useStylistColors";
+import ImageField from "./ImageField";
 
 interface Props {
   onSuccess: (message: string) => void;
@@ -199,6 +200,8 @@ const EMPTY_FORM = {
   isTrainer: false,
   // Palette id; "" = automatic (a colour no other stylist uses)
   color: "",
+  // Picture on the booking page (Storage URL); "" = none
+  photoUrl: "",
 };
 
 const StylistRoster = ({ onSuccess, onError, isOwner = false }: Props) => {
@@ -282,6 +285,7 @@ const StylistRoster = ({ onSuccess, onError, isOwner = false }: Props) => {
       instagram: stylist.instagram ?? "",
       isTrainer: stylist.isTrainer,
       color: colorById(stylist.color) ? stylist.color! : "",
+      photoUrl: stylist.photoUrl ?? "",
     });
     setShowForm(true);
   };
@@ -310,6 +314,7 @@ const StylistRoster = ({ onSuccess, onError, isOwner = false }: Props) => {
           isTrainer: form.isTrainer,
           // deleteField so choosing "Automatic" removes an earlier choice
           color: form.color ? form.color : deleteField(),
+          photoUrl: form.photoUrl ? form.photoUrl : deleteField(),
         });
         onSuccess(`${form.name} updated successfully`);
       } else {
@@ -321,6 +326,7 @@ const StylistRoster = ({ onSuccess, onError, isOwner = false }: Props) => {
           instagram: form.instagram.trim() || null,
           isTrainer: form.isTrainer,
           ...(form.color ? { color: form.color } : {}),
+          ...(form.photoUrl ? { photoUrl: form.photoUrl } : {}),
           status: "active",
           startDate: todayString(),
           createdAt: new Date().toISOString(),
@@ -501,6 +507,14 @@ const StylistRoster = ({ onSuccess, onError, isOwner = false }: Props) => {
               />
             </label>
           </div>
+
+          <ImageField
+            label="Photo on the booking page (optional)"
+            kind="stylist"
+            testId="stylist-photo"
+            value={form.photoUrl || undefined}
+            onChange={(url) => setForm((prev) => ({ ...prev, photoUrl: url ?? "" }))}
+          />
 
           {/* Colour: shown on the Today columns, booking cards and filter chips */}
           <fieldset

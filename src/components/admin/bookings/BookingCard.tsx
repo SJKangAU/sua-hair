@@ -17,6 +17,7 @@ import { MOBILE_BREAKPOINT } from "../../../lib/breakpoints";
 import { formatMobile } from "../../../lib/phoneSearch";
 import { fromPrice } from "../../../lib/priceLabel";
 import { hairOneLine } from "../../../lib/hairProfile";
+import { stylistRequestLabel, stylistRequestOf } from "../../../lib/stylistRequest";
 import useStylistColors from "../../../hooks/useStylistColors";
 
 // Inline styles can't express media queries, so the grid layout lives in a
@@ -179,6 +180,30 @@ const BookingCard = ({
           <p style={{ color: "var(--ink-muted)", fontSize: "0.78rem", margin: 0 }}>
             with {booking.stylistName}
           </p>
+          {stylistRequestOf(booking) && (
+            <p
+              data-testid={`stylist-${stylistRequestOf(booking)}`}
+              title={
+                stylistRequestOf(booking) === "requested"
+                  ? "The client asked for this stylist by name"
+                  : "The client doesn't mind who they see"
+              }
+              style={{
+                display: "inline-block",
+                margin: "0.15rem 0 0",
+                padding: "1px 8px",
+                borderRadius: 999,
+                fontSize: "var(--text-xs)",
+                fontWeight: 600,
+                border: "1px solid var(--ink)",
+                ...(stylistRequestOf(booking) === "requested"
+                  ? { background: "var(--ink)", color: "var(--surface)" }
+                  : { color: "var(--ink-muted)", borderColor: "var(--border)" }),
+              }}
+            >
+              {stylistRequestLabel(booking)}
+            </p>
+          )}
           {booking.replacesSummary && (
             <p data-testid="move-request" style={{ fontSize: "0.78rem", fontWeight: 600, margin: "0.2rem 0 0" }}>
               Request to move a booking (now {booking.replacesSummary})

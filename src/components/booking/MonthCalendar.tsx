@@ -133,7 +133,7 @@ const MonthCalendar = ({
             key={label}
             style={{
               textAlign: "center",
-              fontSize: "0.65rem",
+              fontSize: "var(--text-xs)",
               fontWeight: 600,
               color: "var(--grey-muted)",
               letterSpacing: "0.06em",
@@ -201,7 +201,7 @@ const MonthCalendar = ({
                   ? "var(--border-strong)"
                   : "var(--ink)",
                 cursor: isDisabled ? "default" : "pointer",
-                fontSize: "var(--text-sm)",
+                fontSize: "var(--text-md)",
                 fontWeight: isSelected ? 600 : isToday ? 700 : 400,
                 fontFamily: "var(--font-body)",
                 display: "flex",

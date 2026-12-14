@@ -67,10 +67,15 @@ interface Props {
   category: string;
   imageUrl?: string;
   size?: number;
+  // a wide panel across the top of a selection tile instead of a small square
+  tile?: boolean;
 }
 
-const ServiceArt = ({ category, imageUrl, size = 56 }: Props) => {
-  const box = { width: size, height: size, flexShrink: 0, borderRadius: 10 } as const;
+const ServiceArt = ({ category, imageUrl, size = 56, tile = false }: Props) => {
+  const box = tile
+    ? ({ width: "100%", display: "block" } as const) // shape comes from .bk-tile-art
+    : ({ width: size, height: size, flexShrink: 0, borderRadius: 10 } as const);
+  const frame = tile ? {} : { border: "1px solid var(--border)" };
   if (imageUrl) {
     return (
       <img
@@ -79,7 +84,8 @@ const ServiceArt = ({ category, imageUrl, size = 56 }: Props) => {
         loading="lazy"
         data-testid="service-art"
         data-art="custom"
-        style={{ ...box, objectFit: "cover", border: "1px solid var(--border)" }}
+        className={tile ? "bk-tile-art" : undefined}
+        style={{ ...box, ...frame, objectFit: "cover" }}
       />
     );
   }
@@ -88,15 +94,16 @@ const ServiceArt = ({ category, imageUrl, size = 56 }: Props) => {
       data-testid="service-art"
       data-art="default"
       aria-hidden="true"
-      style={{ ...box, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "var(--surface-raised, var(--surface))", border: "1px solid var(--border)", color: "var(--ink)" }}
+      className={tile ? "bk-tile-art" : undefined}
+      style={{ ...box, ...frame, display: tile ? "flex" : "inline-flex", alignItems: "center", justifyContent: "center", background: "var(--surface-raised, var(--surface))", color: "var(--ink)" }}
     >
       <svg
         viewBox="0 0 64 64"
-        width={size - 12}
-        height={size - 12}
+        width={tile ? 76 : size - 12}
+        height={tile ? 76 : size - 12}
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth={tile ? "1.6" : "2"}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
