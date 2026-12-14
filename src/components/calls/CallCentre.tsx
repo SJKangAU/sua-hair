@@ -43,6 +43,17 @@ const OUTCOMES: { id: CallOutcome; label: string }[] = [
   { id: "cancelled", label: "Client cancelled" },
 ];
 
+// "Not me" is remembered for this tab, so the alert does not come back on every page load
+const PUT_OFF_KEY = "calls-put-off";
+const readPutOff = (): Set<string> => {
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(PUT_OFF_KEY) ?? "[]");
+    return new Set(Array.isArray(stored) ? stored.filter((k): k is string => typeof k === "string") : []);
+  } catch {
+    return new Set();
+  }
+};
+
 const callBy = (iso: string, now: number): string => {
   const at = Date.parse(iso);
   const day = businessDateOf(at) === businessDateOf(now) ? "" : ` on ${businessDateOf(at)}`;
@@ -71,7 +82,7 @@ const CallCentre = () => {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   // alerts already put off on this screen ("id" when new, "id:late" for the second alert)
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [dismissed, setDismissed] = useState<Set<string>>(readPutOff);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -101,6 +112,16 @@ const CallCentre = () => {
     now - Date.parse(c.createdAt) > UNCLAIMED_ALERT_MINUTES * 60_000 ? `${c.id}:late` : c.id;
   const alerting = calls.find((c) => c.status === "waiting" && c.attempts === 0 && !dismissed.has(keyOf(c)));
   const late = alerting ? keyOf(alerting).endsWith(":late") : false;
+
+  const putOff = (key: string) => {
+    const next = new Set(dismissed).add(key);
+    setDismissed(next);
+    try {
+      sessionStorage.setItem(PUT_OFF_KEY, JSON.stringify([...next]));
+    } catch {
+      /* private browsing: it stays put off until the page is reloaded */
+    }
+  };
 
   const act = async (work: () => Promise<unknown>) => {
     setBusy(true);
@@ -154,7 +175,7 @@ const CallCentre = () => {
           <Details call={alerting} now={now} />
           {problem && <p role="alert" style={{ color: "var(--error)" }}>{problem}</p>}
           <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "1rem" }}>
-            <button type="button" style={BUTTON} onClick={() => setDismissed((d) => new Set(d).add(keyOf(alerting)))}>Not me</button>
+            <button type="button" style={BUTTON} onClick={() => putOff(keyOf(alerting))}>Not me</button>
             <button
               type="button"
               style={PRIMARY}

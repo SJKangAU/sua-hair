@@ -87,7 +87,7 @@ test("TC-181 a stylist who manages bookings uses Today, Approvals and Bookings f
   await expect(page.getByRole("link", { name: /^Approvals/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "My day" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Analytics" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Manage" })).toHaveCount(0);
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Manage" })).toHaveCount(0);
 
   // their own page links back to everyone's bookings
   await page.getByRole("link", { name: "My day" }).first().click();

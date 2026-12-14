@@ -135,7 +135,7 @@ test("TC-159 the owner sees 'Call needed', the answers and the number; allergy n
 
   // the booking drawer: ring first, the answers, the alerts
   await gotoToday(page, DAY);
-  await page.getByText("Tina Newcustomer").first().click();
+  await page.getByRole("main").getByText("Tina Newcustomer").first().click();
   await page.getByRole("button", { name: "View details" }).click();
   const section = page.getByTestId("consultation-section");
   await expect(section).toBeVisible();
