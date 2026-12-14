@@ -145,9 +145,18 @@ service cloud.firestore {
 
     // Something the owner has let this stylist do (FR-026): a short code in the `caps`
     // claim, written only by the Admin SDK ('msg' edit wording, 'winback' send win-back
-    // messages, 'timeoff' approve time off, 'records' edit client records).
+    // messages, 'timeoff' approve time off, 'records' edit client records, 'bookings' manage all bookings).
     function hasCap(code) {
       return isStylist() && code in request.auth.token.get('caps', []);
+    }
+
+    // The owner, or a stylist the owner lets manage ALL bookings ('bookings' in `caps`, on by
+    // default for stylists): read every stylist's bookings and make the same direct writes as the
+    // owner (walk-ins, breaks, moves, phase edits). Approve / decline / cancel / restore / assign
+    // go through the booking functions, which check the same capability. NOT delete, and not
+    // anything outside bookings (prices, settings, analytics, client housekeeping).
+    function canManageBookings() {
+      return isOwner() || hasCap('bookings');
     }
 
     // A client card (its stylistIds list) this stylist may open.
@@ -198,13 +207,13 @@ service cloud.firestore {
     match /bookings/{bookingId} {
       // A stylist reads their own bookings, and (DEC-051) those of colleagues whose
       // clients the owner has let them open - needed to show those clients' history.
-      allow get: if isOwner() || viewableStylist(resource.data.stylistId);
-      allow list: if isOwner() || viewableStylist(resource.data.stylistId);
+      allow get: if canManageBookings() || viewableStylist(resource.data.stylistId);
+      allow list: if canManageBookings() || viewableStylist(resource.data.stylistId);
 
-      allow create: if isOwner() && hasValidStatus(request.resource.data)
+      allow create: if canManageBookings() && hasValidStatus(request.resource.data)
         && hasValidPhases(request.resource.data);
 
-      allow update: if (isOwner() && hasValidStatus(request.resource.data)
+      allow update: if (canManageBookings() && hasValidStatus(request.resource.data)
                         && hasValidPhases(request.resource.data))
         || stylistMayUpdateBooking();
 
@@ -233,10 +242,10 @@ service cloud.firestore {
     match /slotBlocks/{bookingId} {
       allow read, list: if true;
 
-      allow create: if isOwner() && hasValidStatus(request.resource.data)
+      allow create: if canManageBookings() && hasValidStatus(request.resource.data)
         && hasValidPhases(request.resource.data);
 
-      allow update: if (isOwner() && hasValidStatus(request.resource.data)
+      allow update: if (canManageBookings() && hasValidStatus(request.resource.data)
                         && hasValidPhases(request.resource.data))
         || (ownStylist(resource.data.stylistId)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
@@ -254,8 +263,8 @@ service cloud.firestore {
     // src/lib/adminBookingWrites.ts and functions/src/bookingCommands.ts. Holds no
     // customer data. Owner only; the functions use the Admin SDK.
     match /stylistDayLocks/{lockId} {
-      allow read: if isOwner();
-      allow create, update: if isOwner()
+      allow read: if canManageBookings();
+      allow create, update: if canManageBookings()
         && request.resource.data.keys().hasOnly(['version', 'updatedAt'])
         && request.resource.data.version is number
         && request.resource.data.updatedAt is string;
@@ -351,14 +360,14 @@ service cloud.firestore {
         || (isStylist() && resource.data.recipientId == request.auth.token.stylistId
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
       allow delete: if isOwner();
-      allow create: if isOwner();
+      allow create: if canManageBookings();
     }
 
     // ── waitlist ─────────────────────────────────────────────────────────
     // Entries are created by the joinWaitlist function (validated and rate
-    // limited). Only the owner lists, reads, updates or deletes them.
+    // limited). Only the owner, or a stylist who manages all bookings, lists, reads, updates or deletes them.
     match /waitlist/{waitlistId} {
-      allow read, update, delete: if isOwner();
+      allow read, update, delete: if canManageBookings();
       allow create: if false;
     }
 

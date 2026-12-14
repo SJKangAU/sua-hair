@@ -19,6 +19,7 @@ import {
   CAPABILITIES,
   CAPABILITY_INFO,
   normaliseDefaults,
+  storedOrInitialDefaults,
   overridesFor,
   type Capability,
 } from "../../../lib/permissions";
@@ -202,7 +203,7 @@ const TeamAccess = ({ onSuccess, onError }: Props) => {
       }
       list.sort((a, b) => (a.role === b.role ? a.email.localeCompare(b.email) : a.role === "owner" ? -1 : 1));
       setMembers(list);
-      const saved = normaliseDefaults((await getDoc(doc(db, "privateSettings", "permissions"))).get("stylistDefaults"));
+      const saved = storedOrInitialDefaults((await getDoc(doc(db, "privateSettings", "permissions"))).get("stylistDefaults"));
       setDefaults(saved);
     } catch (err) {
       console.error("TeamAccess load:", err);

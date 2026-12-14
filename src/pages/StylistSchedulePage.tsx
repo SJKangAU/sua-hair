@@ -117,6 +117,15 @@ const ScheduleInner = () => {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
           {appUser?.stylistId && <NotificationBell />}
+          {can(appUser, "manageBookings") && (
+            <Link
+              to="/admin/today"
+              data-testid="stylist-all-bookings"
+              style={{ color: "var(--admin-dimmer)", fontSize: "0.8rem" }}
+            >
+              All bookings
+            </Link>
+          )}
           <Link
             to="/stylist/clients"
             style={{ color: "var(--admin-dimmer)", fontSize: "0.8rem" }}

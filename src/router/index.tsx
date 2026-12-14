@@ -58,15 +58,16 @@ const router = createBrowserRouter([
     HydrateFallback: PageLoading,
   },
   {
-    // Admin dashboard — owner-only. A stylist account (or any account
-    // missing a role) is redirected, never granted access.
+    // Admin dashboard — the owner, and stylists the owner lets manage all bookings
+    // (the "manageBookings" capability). Owner-only tabs stay hidden and guarded for them.
+    // A stylist without it (or any account missing a role) is redirected, never granted access.
     // Every tab is its own URL; ?booking=<id> opens that booking's drawer.
     path: "/admin",
     lazy: async () => {
       const AdminDashboardPage = (await import("../pages/AdminDashboardPage")).default;
       return {
         Component: () => (
-          <ProtectedRoute requiredRole="owner">
+          <ProtectedRoute requiredRole="owner" orCapability="manageBookings">
             <AdminDashboardPage />
           </ProtectedRoute>
         ),

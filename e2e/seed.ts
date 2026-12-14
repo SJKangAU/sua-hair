@@ -102,6 +102,9 @@ export async function seedEmulator(env?: RulesTestEnvironment): Promise<void> {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await db.doc(`users/${ownerUid}`).set({ role: "owner" });
+    // The owner has saved the role defaults as "nothing extra" (until they do, stylists manage
+    // all bookings by default). Specs that want the default turn it on through Manage.
+    await db.doc("privateSettings/permissions").set({ stylistDefaults: [] });
     for (const s of STYLISTS) {
       await db.doc(`stylists/${s.id}`).set({
         name: s.name,

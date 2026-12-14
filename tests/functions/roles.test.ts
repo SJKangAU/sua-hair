@@ -22,6 +22,9 @@ const makeUser = async (email: string) =>
 beforeEach(async () => {
   await resetEmulators();
   await db.doc("stylists/steve").set({ name: "Steve", level: "director", status: "active" });
+  // The owner has saved the role defaults as "nothing extra": the tests below are about claims and
+  // access, not about the initial default. (The initial default has its own tests further down.)
+  await db.doc("privateSettings/permissions").set({ stylistDefaults: [] });
 });
 
 describe("granting roles", () => {
@@ -224,6 +227,26 @@ describe("what a stylist may do (FR-026, DEC-052)", () => {
     expect(await caps(uid)).toEqual(["msg", "timeoff"]);
     expect(await record(uid)).toMatchObject({ effectiveCaps: ["editMessages", "approveTimeOff"] });
     expect((await verifyRole(auth, db, uid, { role: "stylist" })).ok).toBe(true);
+  });
+
+  it("until the owner saves the role defaults, a stylist manages all bookings; saving an empty list takes it away", async () => {
+    await db.doc("privateSettings/permissions").delete(); // never saved
+    const a = await makeUser("a@example.test");
+    await grantRole(auth, db, a, { role: "stylist", stylistId: "steve" });
+    expect(await caps(a)).toEqual(["bookings"]);
+    expect(await record(a)).toMatchObject({ effectiveCaps: ["manageBookings"] });
+    expect((await verifyRole(auth, db, a, { role: "stylist" })).ok).toBe(true);
+
+    expect(await setStylistDefaults(auth, db, [])).toBe(1); // the owner turns it off for everyone
+    expect(await caps(a)).toBeUndefined();
+    expect(await record(a)).toMatchObject({ effectiveCaps: [] });
+  });
+
+  it("an individual denial of manage-all-bookings beats the initial default", async () => {
+    await db.doc("privateSettings/permissions").delete();
+    const b = await makeUser("b@example.test");
+    await grantRole(auth, db, b, { role: "stylist", stylistId: "steve", permissions: { grant: [], deny: ["manageBookings"] } });
+    expect(await caps(b)).toBeUndefined();
   });
 
   it("the role defaults apply to a new stylist, and an individual denial beats them", async () => {

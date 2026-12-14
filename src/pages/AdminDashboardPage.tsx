@@ -56,7 +56,7 @@ const DashboardInner = () => {
 
   const handleSignOut = async () => {
     await signOut(auth);
-    navigate("/admin/login", { replace: true });
+    navigate(appUser?.role === "stylist" ? "/stylist/login" : "/admin/login", { replace: true });
   };
 
   // Centralised status update — toasts, undo for cancel / no-show, and the
@@ -184,13 +184,21 @@ const DashboardInner = () => {
 };
 
 // ── Outer component — provides context ────────────────────────────────────────
+// The bell shows the owner's notifications to the owner, and a stylist's own to a stylist (who
+// may only read those); until the role is known it reads none.
+const DashboardNotifications = ({ children }: { children: React.ReactNode }) => {
+  const { appUser } = useAppUser();
+  const recipientId = appUser?.role === "owner" ? "owner" : appUser?.stylistId ?? "";
+  return <NotificationProvider recipientId={recipientId}>{children}</NotificationProvider>;
+};
+
 const AdminDashboardPage = () => (
   <SalonDataProvider>
     <BookingProvider>
       <ToastProvider>
-        <NotificationProvider recipientId="owner">
+        <DashboardNotifications>
           <DashboardInner />
-        </NotificationProvider>
+        </DashboardNotifications>
       </ToastProvider>
     </BookingProvider>
   </SalonDataProvider>

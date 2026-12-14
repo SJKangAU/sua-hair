@@ -16,10 +16,14 @@ import { signOut, type User } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import useAuth from "../hooks/useAuth";
 import useAppUser from "../hooks/useAppUser";
+import { can, type Capability } from "../lib/permissions";
 
 interface Props {
   children: React.ReactNode;
   requiredRole?: "owner" | "stylist";
+  // A stylist holding this capability (from their token) is let through to a route that would
+  // otherwise need the owner role - the owner-only parts of the page still check isOwner.
+  orCapability?: Capability;
   loginPath?: string;
 }
 
@@ -107,6 +111,7 @@ const NoAccess = ({ user }: { user: User }) => (
 const ProtectedRoute = ({
   children,
   requiredRole,
+  orCapability,
   loginPath = "/admin/login",
 }: Props) => {
   const { user, loading: authLoading } = useAuth();
@@ -127,7 +132,7 @@ const ProtectedRoute = ({
       return <NoAccess user={user} />;
     }
 
-    if (appUser.role !== requiredRole) {
+    if (appUser.role !== requiredRole && !(orCapability && can(appUser, orCapability))) {
       // Authenticated but wrong role — redirect to the relevant home
       const fallback =
         appUser.role === "owner" ? "/admin" : "/stylist/schedule";

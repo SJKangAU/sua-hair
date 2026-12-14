@@ -527,25 +527,30 @@ export const unsubscribeMarketing = onCall({ region: REGION, maxInstances: 5 }, 
   return run(() => unsubscribeMarketingCore(db, request.data, { now: Date.now(), ip: callerIp(request) }));
 });
 
-const ownerCommand = <R>(
+/**
+ * The booking commands below are for the owner and for any stylist holding the "manage all
+ * bookings" capability (permissions.ts). Read from users/{uid}, like the role, so taking the
+ * capability away stops it working at once.
+ */
+const bookingCommand = <R>(
   action: string,
   core: (db: Firestore, raw: unknown, ctx: OwnerContext) => Promise<R>,
 ) =>
   onCall({ region: REGION, maxInstances: 10 }, async (request) => {
-    const owner = await requireOwner(db, request, action);
-    return run(() => core(db, request.data, { now: Date.now(), actorUid: owner.uid }));
+    const caller = await requireCapability(db, request, "manageBookings", action);
+    return run(() => core(db, request.data, { now: Date.now(), actorUid: caller.uid }));
   });
 
-/** approveBooking - owner. pending -> confirmed, after re-checking the slot under the lock. */
-export const approveBooking = ownerCommand("approve bookings", approveBookingCore);
-/** declineBooking - owner. pending -> cancelled; the slot is released. */
-export const declineBooking = ownerCommand("decline bookings", declineBookingCore);
-/** cancelBooking - owner. Any open booking -> cancelled. */
-export const cancelBooking = ownerCommand("cancel bookings", cancelBookingCore);
-/** restoreBooking - owner. cancelled / no-show -> back, re-checking the slot. */
-export const restoreBooking = ownerCommand("restore bookings", restoreBookingCore);
-/** assignStylist - owner. Gives a legacy "any" booking a real stylist (conflict-checked, re-priced). */
-export const assignStylist = ownerCommand("assign stylists", assignStylistCore);
+/** approveBooking - owner or a stylist who manages bookings. pending -> confirmed, after re-checking the slot under the lock. */
+export const approveBooking = bookingCommand("approve bookings", approveBookingCore);
+/** declineBooking - same. pending -> cancelled; the slot is released. */
+export const declineBooking = bookingCommand("decline bookings", declineBookingCore);
+/** cancelBooking - same. Any open booking -> cancelled. */
+export const cancelBooking = bookingCommand("cancel bookings", cancelBookingCore);
+/** restoreBooking - same. cancelled / no-show -> back, re-checking the slot. */
+export const restoreBooking = bookingCommand("restore bookings", restoreBookingCore);
+/** assignStylist - same. Gives a legacy "any" booking a real stylist (conflict-checked, re-priced). */
+export const assignStylist = bookingCommand("assign stylists", assignStylistCore);
 
 // ── Clients (DEC-044 to DEC-049): owner housekeeping ────────────────────────
 

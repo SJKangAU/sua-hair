@@ -40,6 +40,18 @@ describe("requireCapability", () => {
     expect(await codeOf(requireCapability(db, as("other"), "editMessages"))).toBe("permission-denied");
   });
 
+  it("manage-all-bookings lets a stylist run the booking commands, and only while they hold it", async () => {
+    await db.doc("users/manager").set({ role: "stylist", stylistId: "elly", effectiveCaps: ["manageBookings"] });
+    await expect(requireCapability(db, as("manager"), "manageBookings", "approve bookings")).resolves.toMatchObject({ role: "stylist", uid: "manager" });
+    // the other stylists in this file do not hold it
+    for (const uid of ["editor", "plain", "other"]) {
+      expect(await codeOf(requireCapability(db, as(uid), "manageBookings", "approve bookings"))).toBe("permission-denied");
+    }
+    // taking it away stops it at once (the record is read each time, not the token)
+    await db.doc("users/manager").update({ effectiveCaps: [] });
+    expect(await codeOf(requireCapability(db, as("manager"), "manageBookings", "approve bookings"))).toBe("permission-denied");
+  });
+
   it("says what they cannot do, in words", async () => {
     try {
       await requireCapability(db, as("plain"), "editMessages", "send a test text");

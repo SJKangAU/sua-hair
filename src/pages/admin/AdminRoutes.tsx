@@ -3,6 +3,7 @@
 // layout's outlet context and renders the page — the pages themselves are
 // unchanged by the move from tabs to routes.
 
+import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAdminContext } from "./adminContext";
 import TodayPage from "./TodayPage";
@@ -42,9 +43,24 @@ export const ClientsRoute = () => <ClientsPage />;
 
 export const ClientRoute = () => <ClientPage />;
 
-export const TrainingRoute = () => <TrainingPage />;
+// Owner-only pages: a stylist who manages bookings is sent back to Today
+const OwnerOnly = ({ children }: { children: ReactNode }) => {
+  const { isOwner, roleLoading } = useAdminContext();
+  if (roleLoading) return null;
+  return isOwner ? <>{children}</> : <Navigate to="/admin/today" replace />;
+};
 
-export const TimeOffRoute = () => <TimeOffPage />;
+export const TrainingRoute = () => (
+  <OwnerOnly>
+    <TrainingPage />
+  </OwnerOnly>
+);
+
+export const TimeOffRoute = () => (
+  <OwnerOnly>
+    <TimeOffPage />
+  </OwnerOnly>
+);
 
 // Defense in depth: finance data is never rendered for a non-owner, even if
 // they reach this URL some other way
@@ -58,5 +74,9 @@ export const AnalyticsRoute = () => {
 
 export const ManageRoute = () => {
   const { isOwner } = useAdminContext();
-  return <ManagePage isOwner={isOwner} />;
+  return (
+    <OwnerOnly>
+      <ManagePage isOwner={isOwner} />
+    </OwnerOnly>
+  );
 };

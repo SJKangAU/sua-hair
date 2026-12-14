@@ -13,10 +13,15 @@
 // stylist may open (clientAccess.ts) is the same kind of thing and is shown beside these.
 // Pure - shared by the functions, the Manage screen and the stylist screens.
 
-export const CAPABILITIES = ["editMessages", "sendWinBack", "approveTimeOff", "editClientRecords"] as const;
+export const CAPABILITIES = ["manageBookings", "editMessages", "sendWinBack", "approveTimeOff", "editClientRecords"] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
 export const CAPABILITY_INFO: Record<Capability, { label: string; help: string; code: string }> = {
+  manageBookings: {
+    label: "Manage all bookings",
+    help: "See every stylist's bookings, and approve, decline, cancel, restore, move and reassign them (not only their own).",
+    code: "bookings",
+  },
   editMessages: {
     label: "Edit message wording",
     help: "Change the emails and texts sent to clients, and send test messages.",
@@ -66,6 +71,16 @@ export const normalisePermissions = (raw: unknown): Permissions => {
 
 /** The stored role defaults (any input) -> a clean list. */
 export const normaliseDefaults = (raw: unknown): Capability[] => cleanList(raw);
+
+/**
+ * What every stylist can do until the owner first saves the role defaults: manage all
+ * bookings. Once the owner has saved a list (even an empty one) that list is the truth.
+ */
+export const INITIAL_STYLIST_DEFAULTS: Capability[] = ["manageBookings"];
+
+/** The stored `stylistDefaults` field, or the initial defaults when it was never saved. */
+export const storedOrInitialDefaults = (stored: unknown): Capability[] =>
+  stored === undefined || stored === null ? [...INITIAL_STYLIST_DEFAULTS] : cleanList(stored);
 
 /** What a stylist can actually do: (defaults + grants) minus denials, in the canonical order. */
 export const effectiveCapabilities = (defaults: Capability[], p: Permissions): Capability[] =>

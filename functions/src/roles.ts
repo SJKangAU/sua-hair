@@ -30,6 +30,7 @@ import {
   claimsForCapabilities,
   effectiveCapabilities,
   normaliseDefaults,
+  storedOrInitialDefaults,
   normalisePermissions,
   type Capability,
   type Permissions,
@@ -71,7 +72,7 @@ const DEFAULTS_PATH = "privateSettings/permissions";
 
 /** The capabilities every stylist has (the owner's role defaults). */
 export const stylistDefaults = async (db: Firestore): Promise<Capability[]> =>
-  normaliseDefaults((await db.doc(DEFAULTS_PATH).get()).get("stylistDefaults"));
+  storedOrInitialDefaults((await db.doc(DEFAULTS_PATH).get()).get("stylistDefaults"));
 
 /** The owners currently on record. */
 export const ownerUids = async (db: Firestore): Promise<string[]> => {
