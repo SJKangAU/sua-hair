@@ -49,6 +49,7 @@ import {
   type StylistInfo,
 } from "../lib/reschedule";
 import type { Booking, BookingStatus, Phase } from "../types";
+import { stylistRequestOf } from "../lib/stylistRequest";
 
 interface UseBookings {
   bookings: Booking[];
@@ -358,7 +359,15 @@ const useBookings = (salon: SalonLookup): UseBookings => {
       // The booking's phases move with it: new absolute segments, and the time
       // the stylist is first due back follows the phases (not just the total)
       const placed = phaseWriteFields(target.time, resolvePhases(previous));
-      const fields = { ...baseFields, returnTime: placed.returnTime };
+      // Remember who the client asked for before moving the booking away from them (older
+      // bookings have no record; until now the stylist they sat with was the one asked for)
+      const keepRequest =
+        previous.stylistId !== target.stylistId &&
+        stylistRequestOf(previous) === "requested" &&
+        !previous.requestedStylistId
+          ? { requestedStylistId: previous.stylistId }
+          : {};
+      const fields = { ...baseFields, ...keepRequest, returnTime: placed.returnTime };
 
       setBookings((prev) =>
         prev.map((b) =>

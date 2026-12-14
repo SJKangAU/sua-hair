@@ -193,7 +193,8 @@ const DrawerContent = ({
   onBookGap?: Props["onBookGap"];
 }) => {
   const { bookings, updatePhases, updateNotes } = useBookingContext();
-  const { salonSettings } = useSalonData();
+  const { salonSettings, stylists: allStylists } = useSalonData();
+  const stylistNameOf = (id: string) => allStylists.find((s) => s.id === id)?.name;
   const { addToast } = useToastContext();
   const { changeStatus } = useBookingActions();
 
@@ -577,13 +578,13 @@ const DrawerContent = ({
           </Row>
           <Row label="Stylist">
             {booking.stylistName}
-            {stylistRequestLabel(booking) && (
+            {stylistRequestLabel(booking, stylistNameOf) && (
               <span
                 data-testid="drawer-stylist-request"
                 style={{ marginLeft: 8, fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--ink-muted)" }}
               >
                 {stylistRequestOf(booking) === "requested"
-                  ? "· Client asked for them, keep with them"
+                  ? `· ${stylistRequestLabel(booking, stylistNameOf)}, keep with them`
                   : "· Client doesn't mind who"}
               </span>
             )}

@@ -60,6 +60,21 @@ describe("firstAvailableByStylist", () => {
     expect(monday.byStylist.a.date).toBe("2026-08-11");
   });
 
+  it("respects a stylist's own working hours, so a tile never advertises a time they are not in", () => {
+    const off = { isWorking: false, start: 10, end: 18 };
+    const on = { isWorking: true, start: 10, end: 18 };
+    const hours = { sun: off, mon: off, tue: off, wed: off, thu: on, fri: on, sat: on };
+    const r = firstAvailableByStylist({
+      ...base, // starts Wednesday 2026-08-05
+      stylistIds: ["a", "b"],
+      bookings: [],
+      stylistHours: { a: hours },
+    });
+    expect(r.byStylist.a.date).toBe("2026-08-06"); // Thursday: not working Wednesday
+    expect(r.byStylist.b.date).toBe("2026-08-05");
+    expect(r.any?.stylistId).toBe("b");
+  });
+
   it("leaves out a stylist with nothing in the window", () => {
     const r = firstAvailableByStylist({ ...base, stylistIds: ["a"], bookings: [], days: 0 });
     expect(r.byStylist).toEqual({});

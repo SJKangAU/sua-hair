@@ -7,7 +7,7 @@
 
 import { generateSlots, isSalonClosed } from "./scheduling";
 import { addDays } from "./dates";
-import type { Phase, SalonSettings, SlotBlock } from "../types";
+import type { Phase, SalonSettings, SlotBlock, StylistWeeklyHours } from "../types";
 
 export const SEARCH_DAYS = 14;
 
@@ -25,6 +25,8 @@ export interface FirstAvailableInput {
   phases?: Phase[];
   bookings: SlotBlock[];
   settings?: SalonSettings;
+  /** each stylist's own working hours (missing = the salon's hours) */
+  stylistHours?: Record<string, StylistWeeklyHours | undefined>;
   days?: number;
 }
 
@@ -35,7 +37,7 @@ export interface FirstAvailableInput {
 export const firstAvailableByStylist = (
   input: FirstAvailableInput,
 ): { byStylist: Record<string, FirstSlot>; any: (FirstSlot & { stylistId: string }) | null } => {
-  const { stylistIds, windowStart, totalTime, activeTime, phases, bookings, settings } = input;
+  const { stylistIds, windowStart, totalTime, activeTime, phases, bookings, settings, stylistHours } = input;
   const days = input.days ?? SEARCH_DAYS;
   const byStylist: Record<string, FirstSlot> = {};
   let any: (FirstSlot & { stylistId: string }) | null = null;
@@ -44,7 +46,7 @@ export const firstAvailableByStylist = (
     for (let i = 0; i < days; i++) {
       const date = addDays(windowStart, i);
       if (isSalonClosed(date, settings)) continue;
-      const first = generateSlots(date, id, totalTime, activeTime, bookings, settings, undefined, phases).find(
+      const first = generateSlots(date, id, totalTime, activeTime, bookings, settings, stylistHours?.[id], phases).find(
         (s) => s.available,
       );
       if (!first) continue;

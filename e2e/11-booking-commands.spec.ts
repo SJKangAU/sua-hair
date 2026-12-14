@@ -173,7 +173,7 @@ test("TC-090 two customers choose the same slot at the same moment: exactly one 
 
   // the loser is back at choosing a time, with the taken one gone from the grid
   const loser = outcomes[0] === "taken" ? a : b;
-  await expect(loser.getByText(/Choose who you'd like/)).toBeVisible();
+  await expect(loser.getByText(/Who and when\?/)).toBeVisible();
   await a.context().close();
   await b.context().close();
 });

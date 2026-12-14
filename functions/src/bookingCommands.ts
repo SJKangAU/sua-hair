@@ -657,7 +657,7 @@ export const createBookingRequestCore = async (
         manageToken: newManageToken(),
         // the optional tick-box; a move of an existing booking carries no new consent
         ...(input.marketingConsent && !old ? { marketingConsent: true } : {}),
-        ...(wantsAny ? { assignedAutomatically: true } : {}),
+        ...(wantsAny ? { assignedAutomatically: true } : { requestedStylistId: stylist.id }),
         ...(old
           ? {
               replacesBookingId: old.id,

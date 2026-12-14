@@ -246,6 +246,10 @@ export interface Booking {
   // True when the customer chose "Any Available Stylist" and the server picked
   // the stylist; stylistId is always a real stylist
   assignedAutomatically?: boolean;
+  // The stylist the customer asked for by name (set when they did not choose "Any"). It stays
+  // put when staff move the booking to someone else, so staff can see who was asked for. Absent
+  // on older bookings: the stylist they sit with is then the one asked for (lib/stylistRequest.ts).
+  requestedStylistId?: string;
   // The secret in the customer's link to change or cancel this booking (FR-028). Only the
   // owner and this booking's stylist can read a booking, so it stays private.
   manageToken?: string;

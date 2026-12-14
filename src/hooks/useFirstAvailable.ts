@@ -28,7 +28,7 @@ const useFirstAvailable = (
   phases: Phase[] | undefined,
   serviceHash: string,
 ): Result => {
-  const { salonSettings } = useSalonData();
+  const { salonSettings, stylists } = useSalonData();
   const [result, setResult] = useState<Result>(EMPTY);
   const idsKey = stylistIds.join("|");
 
@@ -52,6 +52,7 @@ const useFirstAvailable = (
           phases,
           bookings,
           settings: salonSettings,
+          stylistHours: Object.fromEntries(stylists.map((s) => [s.id, s.workingHours])),
         });
         setResult({ loading: false, ...r });
       })
@@ -64,7 +65,7 @@ const useFirstAvailable = (
     };
     // phases/stylistIds are covered by serviceHash / idsKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idsKey, serviceHash, totalTime, activeTime, salonSettings]);
+  }, [idsKey, serviceHash, totalTime, activeTime, salonSettings, stylists]);
 
   return result;
 };

@@ -17,6 +17,7 @@ import { MOBILE_BREAKPOINT } from "../../../lib/breakpoints";
 import { formatMobile } from "../../../lib/phoneSearch";
 import { fromPrice } from "../../../lib/priceLabel";
 import { hairOneLine } from "../../../lib/hairProfile";
+import { useSalonData } from "../../../context/SalonDataContext";
 import { stylistRequestLabel, stylistRequestOf } from "../../../lib/stylistRequest";
 import useStylistColors from "../../../hooks/useStylistColors";
 
@@ -90,6 +91,7 @@ const BookingCard = ({
   onSetFlag,
 }: Props) => {
   const stylistColor = useStylistColors()(booking.stylistId);
+  const { stylists } = useSalonData();
   const [flaggingOpen, setFlaggingOpen] = useState(false);
   const [flagReasonInput, setFlagReasonInput] = useState("");
 
@@ -201,7 +203,7 @@ const BookingCard = ({
                   : { color: "var(--ink-muted)", borderColor: "var(--border)" }),
               }}
             >
-              {stylistRequestLabel(booking)}
+              {stylistRequestLabel(booking, (id) => stylists.find((s) => s.id === id)?.name)}
             </p>
           )}
           {booking.replacesSummary && (

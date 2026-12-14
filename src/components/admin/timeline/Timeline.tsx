@@ -203,6 +203,7 @@ const Timeline = ({ onBlockClick, onCreateRange, selectedDate }: Props) => {
       booking,
       next.stylistId,
       stylists.find((s) => s.id === next.stylistId)?.name ?? "another stylist",
+      (id) => stylists.find((s) => s.id === id)?.name,
     );
     if (warning && !window.confirm(warning)) return;
     try {

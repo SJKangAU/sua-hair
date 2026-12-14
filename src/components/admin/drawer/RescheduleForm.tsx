@@ -113,7 +113,7 @@ const RescheduleForm = ({ booking, onDone }: Props) => {
   const canMove = !unchanged && !clash && !!date && !!time && !saving;
 
   const handleMove = async () => {
-    const warning = reassignWarning(booking, stylistId, stylistName);
+    const warning = reassignWarning(booking, stylistId, stylistName, (id) => stylists.find((s) => s.id === id)?.name);
     if (warning && !window.confirm(warning)) return;
     setSaving(true);
     setError(null);

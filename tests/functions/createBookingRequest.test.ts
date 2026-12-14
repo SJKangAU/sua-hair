@@ -587,6 +587,17 @@ describe('"Any Available Stylist"', () => {
     expect(res.total).toBe(75); // steve (director) has order 0 and an empty day
   });
 
+  it("records who the customer asked for when they name a stylist, and nothing when they choose Any", async () => {
+    const named = await book(request({ stylistId: "yuto" }));
+    const n = (await db.doc(`bookings/${named.bookingId}`).get()).data()!;
+    expect(n.requestedStylistId).toBe("yuto");
+    expect(n.assignedAutomatically).toBeUndefined();
+    const any = await book(request({ stylistId: "any", time: "11:00 AM" }));
+    const a = (await db.doc(`bookings/${any.bookingId}`).get()).data()!;
+    expect(a.requestedStylistId).toBeUndefined();
+    expect(a.assignedAutomatically).toBe(true);
+  });
+
   it("ties on bookings-that-day go to the lowest order", async () => {
     // all five idle -> steve (order 0); then steve is busy at 10:00 -> yuto
     expect((await book(request({ stylistId: "any" }))).stylistId).toBe("steve");

@@ -26,7 +26,8 @@ import {
   getDaysInMonth,
 } from "../lib/dates";
 import { useSalonData } from "../context/SalonDataContext";
-import type { Phase, SlotBlock } from "../types";
+import type { Phase, SlotBlock, StylistWeeklyHours } from "../types";
+import { firstAvailableByStylist } from "../lib/firstAvailable";
 
 export interface Slot {
   time: string;
@@ -73,10 +74,15 @@ const useBookingAvailability = ({
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [availableDays, setAvailableDays] = useState<Set<string>>(new Set());
 
-  const { salonSettings } = useSalonData();
+  const { salonSettings, stylists } = useSalonData();
   const salonSettingsRef = useRef(salonSettings);
   useEffect(() => {
     salonSettingsRef.current = salonSettings;
+  });
+  // Each stylist's own working hours: a time outside them is not offered (the server refuses it)
+  const hoursRef = useRef<Record<string, StylistWeeklyHours | undefined>>({});
+  useEffect(() => {
+    hoursRef.current = Object.fromEntries(stylists.map((s) => [s.id, s.workingHours]));
   });
 
   const effTotal = totalTime > 0 ? totalTime : 30;
@@ -184,7 +190,7 @@ const useBookingAvailability = ({
             effActive,
             bookings,
             settings,
-            undefined,
+            hoursRef.current[id],
             phasesRef.current,
           ).forEach((slot) => {
             if (slot.available) availMap[slot.time] = true;
@@ -199,7 +205,7 @@ const useBookingAvailability = ({
           effActive,
           bookings,
           settings,
-          undefined,
+          hoursRef.current[ids[0]],
           phasesRef.current,
         );
         setSlots(
@@ -274,7 +280,7 @@ const useBookingAvailability = ({
               effActiveRef.current,
               bookings,
               settings,
-              undefined,
+              hoursRef.current[id],
               phasesRef.current,
             );
             if (daySlots.some((s) => s.available)) {
@@ -362,38 +368,30 @@ const useBookingAvailability = ({
 
     if (generation !== findGeneration.current) return; // superseded
 
-    for (let i = 0; i < 14; i++) {
-      const checkDate = addDays(windowStart, i);
-      if (isSalonClosed(checkDate, settings)) continue;
-      for (const id of ids) {
-        const daySlots = generateSlots(
-          checkDate,
-          id,
-          effT,
-          effA,
-          bookings,
-          settings,
-          undefined,
-          phasesRef.current,
-        );
-        const firstAvail = daySlots.find((s) => s.available);
-        if (firstAvail) {
-          // The search is async. If the customer has already picked a date
-          // while it was in flight, keep their choice - never overwrite it
-          // with the suggestion (it used to jump them to a different day).
-          if (dateRef.current) return;
-          // Same for the month: a customer who has paged ahead is looking at
-          // that month on purpose; applying the suggestion would snap the
-          // calendar back to the month it is in.
-          if (viewRef.current !== viewAtStart) return;
-          onDateSelectRef.current(checkDate);
-          onTimeSelectRef.current(firstAvail.time);
-          const d = parseLocalDate(checkDate);
-          onViewChangeRef.current(d.getFullYear(), d.getMonth());
-          return;
-        }
-      }
-    }
+    const found = firstAvailableByStylist({
+      stylistIds: ids,
+      windowStart,
+      totalTime: effT,
+      activeTime: effA,
+      phases: phasesRef.current,
+      bookings,
+      settings,
+      stylistHours: hoursRef.current,
+    });
+    // "Any" takes the earliest time across everyone: the same one the stylist tile shows
+    const first = isAnyRef.current ? found.any : found.byStylist[ids[0]] ? { ...found.byStylist[ids[0]], stylistId: ids[0] } : null;
+    if (!first) return;
+    // The search is async. If the customer has already picked a date while it was in flight,
+    // keep their choice - never overwrite it with the suggestion (it used to jump them to a
+    // different day).
+    if (dateRef.current) return;
+    // Same for the month: a customer who has paged ahead is looking at that month on purpose;
+    // applying the suggestion would snap the calendar back to the month it is in.
+    if (viewRef.current !== viewAtStart) return;
+    onDateSelectRef.current(first.date);
+    onTimeSelectRef.current(first.time);
+    const d = parseLocalDate(first.date);
+    onViewChangeRef.current(d.getFullYear(), d.getMonth());
   }, []); // stable — all values read from refs
 
   // Pre-select next available on mount (only when no date is already set)
