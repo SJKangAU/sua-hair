@@ -213,6 +213,25 @@ export const reapplyCapabilities = async (auth: Auth, db: Firestore, uid: string
   return true;
 };
 
+/**
+ * Work every stylist's capabilities out again from the current role defaults (the stored ones, or
+ * the initial defaults when the owner never saved any). Needed once after a new capability is
+ * switched on by default: the claims are only worked out when a role is granted or the defaults
+ * are saved, so stylists provisioned earlier would otherwise never get it. Returns how many changed.
+ */
+export const reapplyAllCapabilities = async (auth: Auth, db: Firestore, dryRun = false): Promise<{ changed: number; total: number }> => {
+  const stylists = await db.collection("users").where("role", "==", "stylist").get();
+  let changed = 0;
+  for (const d of stylists.docs) {
+    if (dryRun) {
+      const record = d.data();
+      const want = effectiveCapabilities(await stylistDefaults(db), normalisePermissions(record.permissions));
+      if (JSON.stringify(effectiveCapabilitiesOfRecord(record)) !== JSON.stringify(want)) changed += 1;
+    } else if (await reapplyCapabilities(auth, db, d.id)) changed += 1;
+  }
+  return { changed, total: stylists.size };
+};
+
 /** Set what every stylist can do, and bring every stylist's claims in line. Returns how many changed. */
 export const setStylistDefaults = async (auth: Auth, db: Firestore, raw: unknown): Promise<number> => {
   const defaults = normaliseDefaults(raw);

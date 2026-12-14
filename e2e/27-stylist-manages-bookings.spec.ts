@@ -5,7 +5,7 @@
 // Fake people only. TC-181, TC-182.
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { insertBooking, readCollection, seedEmulator } from "./seed";
-import { BASE_URL, newAdminPage } from "./admin";
+import { BASE_URL, fillWalkin, newAdminPage, openNewBooking, submitWalkin } from "./admin";
 import { upcoming } from "./helpers";
 
 test.use({ viewport: { width: 1300, height: 1400 } });
@@ -106,6 +106,38 @@ test("TC-181 a stylist who manages bookings uses Today, Approvals and Bookings f
   await page.goto("/admin/approvals");
   await page.getByRole("button", { name: /^(Approve|Confirm)/ }).first().click();
   await expect.poll(async () => (await readCollection("bookings")).find((b) => b.id === "yuto-pending")?.status).toBe("confirmed");
+
+  // the direct-write paths work for him too (the same writes the owner's screens make)
+  const doc = async (id: string) => (await readCollection("bookings")).find((b) => b.id === id);
+  const { requestedStylistId: _asked, ...anyRequest } = yutosRequest; // a client who chose "Any"
+  void _asked;
+  await insertBooking("yuto-cut", { ...anyRequest, status: "confirmed", customerName: "Cleo Cancel", time: "1:00 PM", assignedAutomatically: true });
+  //   cancel, then undo (the cancel and restore commands)
+  await page.goto(`/admin/today?date=${DAY}&booking=yuto-cut`);
+  await page.getByRole("button", { name: "Cancel booking" }).click();
+  await expect.poll(async () => (await doc("yuto-cut"))?.status).toBe("cancelled");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(async () => (await doc("yuto-cut"))?.status).toBe("confirmed");
+  //   move Yuto's requested booking to himself: asks first, then moves it (a slot-locked direct write)
+  await page.goto(`/admin/today?date=${DAY}&booking=yuto-pending`);
+  await page.getByRole("button", { name: "Reschedule" }).click();
+  await page.locator("select").filter({ hasText: "Steve" }).last().selectOption("steve");
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("asked for Yuto");
+    void d.accept();
+  });
+  await page.getByRole("button", { name: /^Move/ }).click();
+  await expect.poll(async () => (await doc("yuto-pending"))?.stylistId).toBe("steve");
+  expect((await doc("yuto-pending"))?.requestedStylistId).toBe("yuto"); // who was asked for is remembered
+  //   add a walk-in
+  await page.goto(`/admin/today?date=${DAY}`);
+  await openNewBooking(page);
+  await fillWalkin(page, { name: "Wendy Walkin", stylistId: "yuto", services: ["Men's Cut"], date: DAY, time: "3:00 PM" });
+  await submitWalkin(page);
+  await expect.poll(async () => (await readCollection("bookings")).some((b) => b.customerName === "Wendy Walkin")).toBe(true);
+  //   and the clients page opens
+  await page.goto("/admin/clients");
+  await expect(page.getByRole("heading", { name: /Clients/i }).first()).toBeVisible();
 
   // owner-only pages send him back to Today
   await page.goto("/admin/manage");

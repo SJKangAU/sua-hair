@@ -583,7 +583,7 @@ A stylist signs in (separate login page) and sees a **read-only** schedule of th
 
 **Description:** The owner can do everything, always. Everything else a stylist might do beyond their own day is a named permission the owner grants to **all stylists** (a role default: "every stylist can ...") and/or to **one stylist** (an override: "Elly can", "Harry can't"). Decision: DEC-052.
 
-**The four permissions:** *Edit message wording* (the emails and texts, and send tests), *Send win-back messages* (FR-030), *Approve time off* (FR-029), *Edit client records* (colour formulas and patch tests, FR-031).
+**The five permissions:** *Manage all bookings* (DEC-078: see every stylist's bookings and approve, decline, cancel, restore, move and reassign them from Today, Approvals and Bookings; **on for every stylist until the owner first saves the role defaults**), *Edit message wording* (the emails and texts, and send tests), *Send win-back messages* (FR-030), *Approve time off* (FR-029), *Edit client records* (colour formulas and patch tests, FR-031).
 
 **Requirements:**
 

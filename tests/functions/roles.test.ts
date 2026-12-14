@@ -7,6 +7,7 @@ import {
   RoleError,
   grantRole,
   ownerUids,
+  reapplyAllCapabilities,
   revokeRole,
   setStylistDefaults,
   verifyRole,
@@ -240,6 +241,26 @@ describe("what a stylist may do (FR-026, DEC-052)", () => {
     expect(await setStylistDefaults(auth, db, [])).toBe(1); // the owner turns it off for everyone
     expect(await caps(a)).toBeUndefined();
     expect(await record(a)).toMatchObject({ effectiveCaps: [] });
+  });
+
+  it("reapplying brings stylists who were provisioned before a default existed in line, and is a no-op the second time", async () => {
+    // a stylist granted while nothing was on by default (as they were before this permission)
+    await db.doc("privateSettings/permissions").set({ stylistDefaults: [] });
+    const a = await makeUser("a@example.test");
+    await db.doc("stylists/harry").set({ name: "Harry", level: "junior", status: "active" });
+    const b = await makeUser("b@example.test");
+    await grantRole(auth, db, a, { role: "stylist", stylistId: "steve" });
+    await grantRole(auth, db, b, { role: "stylist", stylistId: "harry", permissions: { grant: [], deny: ["manageBookings"] } });
+    expect(await caps(a)).toBeUndefined();
+
+    await db.doc("privateSettings/permissions").delete(); // the owner never saved: the initial default applies
+    expect(await reapplyAllCapabilities(auth, db, true)).toEqual({ changed: 1, total: 2 }); // dry run writes nothing
+    expect(await caps(a)).toBeUndefined();
+    expect(await reapplyAllCapabilities(auth, db)).toEqual({ changed: 1, total: 2 });
+    expect(await caps(a)).toEqual(["bookings"]);
+    expect(await caps(b)).toBeUndefined(); // an individual denial still wins
+    expect((await verifyRole(auth, db, a, { role: "stylist" })).ok).toBe(true);
+    expect(await reapplyAllCapabilities(auth, db)).toEqual({ changed: 0, total: 2 });
   });
 
   it("an individual denial of manage-all-bookings beats the initial default", async () => {

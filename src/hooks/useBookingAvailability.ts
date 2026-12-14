@@ -198,6 +198,9 @@ const useBookingAvailability = ({
           });
         });
 
+        // The rows shown: one stylist's own hours, or - for "Any" - the salon's hours, so the
+        // grid is never empty because the first stylist in the list happens to be off. Whether
+        // each row can be booked comes from availMap (every stylist, each in their own hours).
         const base = generateSlots(
           date,
           ids[0],
@@ -205,7 +208,7 @@ const useBookingAvailability = ({
           effActive,
           bookings,
           settings,
-          hoursRef.current[ids[0]],
+          isAny ? undefined : hoursRef.current[ids[0]],
           phasesRef.current,
         );
         setSlots(

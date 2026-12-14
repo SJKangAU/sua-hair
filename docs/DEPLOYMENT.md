@@ -275,3 +275,15 @@ No rule or index changed: `salonSettings/hairOptions` keeps its owner-write, pub
 - The 24-hour hold is `SALON_CONFIG.pendingHoldHours` in `src/lib/config.ts` (and `maxPendingPerPhone: 2`). The release job runs every 15 minutes, so a request is released between 24:00 and 24:15 after it was made.
 - Rate limits (`functions/src/limits.ts`): booking attempts 8 per phone number and 30 per address per hour; waitlist 5 per phone per day, 20 per address per hour. Shared salon Wi-Fi is the reason the address limit is generous.
 - The browser tests and unit tests assume nothing about the real project; the only way to learn that production behaves is to do the checks above.
+
+## Stylists manage all bookings (DEC-076..078): what to add to the order above
+
+The trust-boundary release is already live, so this change only **widens** access: the new rules let a stylist holding the `bookings` claim do what the owner's screens do with bookings, and nothing narrows. That reverses the usual "rules last": deploy the rules **before** the app, so a stylist who lands on the admin pages never meets a permission error.
+
+1. **Functions** (`npx firebase deploy --only functions --project sua-hair-ae353`): approve / decline / cancel / restore / assign now accept the owner or a stylist holding *Manage all bookings*; new bookings record `requestedStylistId`. The owner is unaffected.
+2. **Rules** (`--only firestore:rules`): widens bookings, slotBlocks, stylistDayLocks, waitlist and notification creation to `canManageBookings()`. Nothing changes for anyone until a claim exists.
+3. **Give existing stylists the permission.** The initial default ("on until the owner first saves the role defaults") is only worked out when a role is granted or the defaults are saved, so stylists provisioned earlier have no claim yet. Run once: `npx tsx functions/scripts/provision-roles.ts reapply-caps --project sua-hair-ae353 --dry-run`, then again without `--dry-run`. If the owner **already saved the role defaults** in production, the initial default does not apply: the owner ticks *Manage all bookings* under Manage, Team access instead (every stylist, or one). Signed-in stylists pick it up within a minute; others at next sign-in.
+4. **App** (push `main`): stylists with the permission now land on Today after signing in, and have a "My day" link back to their own schedule.
+5. **Check:** sign in as a stylist: Today, Approvals, Bookings and Clients open and show everyone's bookings; Analytics, Manage, Training and Time off are not offered. Approve a test request. Then untick the permission for that stylist: within a minute the admin pages send them back to their own schedule.
+
+*Know before you do it:* a stylist holding the permission can read **every client's booking details** (name, phone, notes, hair answers) in the database. The per-stylist client access in Team access (DEC-051) no longer narrows that for them. *Rollback:* untick the permission for every stylist (Manage, Team access, role defaults, Save); to undo the rules, redeploy the previous rules from the console history.

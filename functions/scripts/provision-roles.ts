@@ -12,6 +12,9 @@
 //            (--clients: whose clients they may open besides their own; left out, what
 //             they already had is kept)
 //   revoke   --email <e>                     remove the role (claim + record + sessions)
+//   reapply-caps                             work every stylist's permissions out again from the
+//                                            role defaults (run once after a new permission is
+//                                            switched on by default, e.g. "Manage all bookings")
 //   rollback                                 remove the CLAIMS this script/function
 //                                            added from every user, keeping the
 //                                            users/{uid} records, so the previous
@@ -34,6 +37,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { normaliseAccess } from "../../src/lib/clientAccess";
 import {
   grantRole,
+  reapplyAllCapabilities,
   revokeRole,
   verifyRole,
   type Role,
@@ -49,7 +53,7 @@ const dryRun = args.includes("--dry-run");
 
 const usage = (): never => {
   console.error(
-    "Usage: provision-roles <list|verify|grant|revoke|rollback> [--email e] [--role owner|stylist] [--stylist id] [--clients all|none|id,id] [--project id] [--dry-run]",
+    "Usage: provision-roles <list|verify|grant|revoke|reapply-caps|rollback> [--email e] [--role owner|stylist] [--stylist id] [--clients all|none|id,id] [--project id] [--dry-run]",
   );
   process.exit(2);
 };
@@ -133,6 +137,12 @@ const main = async (): Promise<void> => {
     if (dryRun) return;
     await revokeRole(auth, db, uid);
     console.log("Revoked (claim, record and sessions).");
+    return;
+  }
+
+  if (command === "reapply-caps") {
+    const r = await reapplyAllCapabilities(auth, db, dryRun);
+    console.log(`${dryRun ? "Would change" : "Changed"} ${r.changed} of ${r.total} stylists.${dryRun ? "" : " They pick the new permissions up within a minute while signed in, otherwise at next sign-in."}`);
     return;
   }
 
