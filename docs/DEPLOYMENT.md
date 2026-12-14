@@ -290,4 +290,4 @@ The trust-boundary release is already live, so this change only **widens** acces
 
 ## Call-back requests (DEC-079, DEC-080): what to add to the order above
 
-No new index. **Rules** (`--only firestore:rules`, adds `calls`: staff read, no client write), then **functions** (`saveCallPreference`, `claimCall`, `recordCallOutcome`; booking now creates calls), then the **app**. Bookings with a hair answer marked "needs a call", a colour consultation, or a ticked service now wait for a call instead of confirming on the spot.
+No new index. **Rules first** (`--only firestore:rules`, adds `calls`: staff read, no client write), then the **app** (push `main`), then the **functions** last (`saveCallPreference`, `claimCall`, `recordCallOutcome`; booking now creates calls). Not functions before the app: the new approve step refuses a request waiting for its call, and the old app has no Calls to make screen to record it on. The new app with the old functions simply behaves as before. Bookings with a hair answer marked "needs a call", a colour consultation, or a ticked service now wait for a call instead of confirming on the spot.

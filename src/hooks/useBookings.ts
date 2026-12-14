@@ -16,7 +16,7 @@ import {
   deleteField,
   arrayUnion,
 } from "firebase/firestore";
-import { db } from "../lib/firebase";
+import { auth, db } from "../lib/firebase";
 import { todayString, addDays } from "../lib/dates";
 import { bookingConverter } from "../lib/converters";
 import { isSlotFreeing } from "../lib/bookingStatus";
@@ -161,9 +161,12 @@ const useBookings = (salon: SalonLookup): UseBookings => {
         // A request still waiting for its call: the owner may approve anyway (the server
         // refuses everyone else, and refuses the owner who says no here)
         if (command === "approve") {
+          const askOverride =
+            previous.callStatus === "needed" &&
+            (await auth.currentUser?.getIdTokenResult())?.claims.role === "owner";
           await approveBooking(
             id,
-            previous.callStatus === "needed" &&
+            askOverride &&
               window.confirm("The phone call for this request has not been recorded. Approve it anyway?"),
           );
         }
