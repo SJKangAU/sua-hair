@@ -287,3 +287,7 @@ The trust-boundary release is already live, so this change only **widens** acces
 5. **Check:** sign in as a stylist: Today, Approvals, Bookings and Clients open and show everyone's bookings; Analytics, Manage, Training and Time off are not offered. Approve a test request. Then untick the permission for that stylist: within a minute the admin pages send them back to their own schedule.
 
 *Know before you do it:* a stylist holding the permission can read **every client's booking details** (name, phone, notes, hair answers) in the database. The per-stylist client access in Team access (DEC-051) no longer narrows that for them. *Rollback:* untick the permission for every stylist (Manage, Team access, role defaults, Save); to undo the rules, redeploy the previous rules from the console history.
+
+## Call-back requests (DEC-079, DEC-080): what to add to the order above
+
+No new index. **Rules** (`--only firestore:rules`, adds `calls`: staff read, no client write), then **functions** (`saveCallPreference`, `claimCall`, `recordCallOutcome`; booking now creates calls), then the **app**. Bookings with a hair answer marked "needs a call", a colour consultation, or a ticked service now wait for a call instead of confirming on the spot.
