@@ -163,7 +163,9 @@ test("TC-172 the answers are stored as labels, kept off the public data, and the
   await gotoToday(owner, DAY);
   // the new-booking popup (batch 1) sits over the drawer: dismiss it
   await owner.getByRole("button", { name: "Got it" }).click();
-  await owner.getByText("Hana Hairdetails").first().click();
+  // put off the call alert, which sits over the page
+  await owner.getByTestId("call-alert").getByRole("button", { name: "Not me" }).click();
+  await owner.getByRole("main").getByText("Hana Hairdetails").first().click();
   await owner.getByRole("button", { name: "View details" }).click();
   const answers = owner.getByTestId("hair-answers");
   await expect(answers).toContainText("Current hair");

@@ -121,6 +121,8 @@ test("TC-140 one stylist can be allowed, or stopped, on their own", async ({ bro
   await owner.getByTestId("team-defaults-save").click();
   await expect(owner.getByText("Saved. Every stylist's screens update in a moment.")).toBeVisible();
   await expect.poll(async () => (await userOf(YUTO))?.effectiveCaps).toEqual(["editMessages"]);
+  // the list reloads after that message; unticking before it has would change nothing
+  await expect(owner.getByTestId(`team-${yutoUid}-cap-editMessages`)).toBeChecked();
   await owner.getByTestId(`team-${yutoUid}-cap-editMessages`).uncheck();
   await expect(owner.getByTestId(`team-row-${yutoUid}`)).toContainText("differs from every stylist");
   await owner.getByTestId(`team-save-${yutoUid}`).click();
