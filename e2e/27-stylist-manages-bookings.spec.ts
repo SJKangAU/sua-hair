@@ -135,8 +135,9 @@ test("TC-181 a stylist who manages bookings uses Today, Approvals and Bookings f
   await fillWalkin(page, { name: "Wendy Walkin", stylistId: "yuto", services: ["Men's Cut"], date: DAY, time: "3:00 PM" });
   await submitWalkin(page);
   await expect.poll(async () => (await readCollection("bookings")).some((b) => b.customerName === "Wendy Walkin")).toBe(true);
-  //   and the clients page opens
+  //   Clients takes him to his own clients: the whole directory is the owner's
   await page.goto("/admin/clients");
+  await page.waitForURL(/\/stylist\/clients/);
   await expect(page.getByRole("heading", { name: /Clients/i }).first()).toBeVisible();
 
   // owner-only pages send him back to Today

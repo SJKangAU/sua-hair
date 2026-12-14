@@ -4,7 +4,7 @@
 // unchanged by the move from tabs to routes.
 
 import type { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { useAdminContext } from "./adminContext";
 import TodayPage from "./TodayPage";
 import ApprovalsPage from "./ApprovalsPage";
@@ -39,9 +39,26 @@ export const BookingsRoute = () => {
   );
 };
 
-export const ClientsRoute = () => <ClientsPage />;
+// The whole client directory is the owner's (firestore.rules): a stylist who manages bookings
+// goes to their own clients page, which shows what they may read
+const OwnerClients = ({ children }: { children: ReactNode }) => {
+  const { isOwner, roleLoading } = useAdminContext();
+  const { clientId } = useParams();
+  if (roleLoading) return null;
+  return isOwner ? <>{children}</> : <Navigate to={clientId ? `/stylist/clients/${clientId}` : "/stylist/clients"} replace />;
+};
 
-export const ClientRoute = () => <ClientPage />;
+export const ClientsRoute = () => (
+  <OwnerClients>
+    <ClientsPage />
+  </OwnerClients>
+);
+
+export const ClientRoute = () => (
+  <OwnerClients>
+    <ClientPage />
+  </OwnerClients>
+);
 
 // Owner-only pages: a stylist who manages bookings is sent back to Today
 const OwnerOnly = ({ children }: { children: ReactNode }) => {

@@ -154,17 +154,21 @@ test("TC-114 a booking becomes a text in the owner's wording; off means nothing;
   // 4. a walk-in for that client sends nothing; one for someone else sends the owner's wording
   await walkin(page, "Wendy Walkin", "0455 111 222", "3:00 PM");
   await walkin(page, "Nina Nobody", "0455 333 444", "4:00 PM");
-  await expect.poll(async () => (await outbox()).length, { timeout: 20_000 }).toBe(1);
+  // The function behind the 2:00 booking can start slowly enough to run after texts were
+  // switched on, and then texts that one too: leave it out, and count everything since
+  const sinceSwitchedOn = async () => (await outbox()).filter((t) => !String(t.body).includes("at 2:00 PM"));
+  await expect.poll(async () => (await sinceSwitchedOn()).length, { timeout: 20_000 }).toBe(1);
   await page.waitForTimeout(1500);
-  const texts = await outbox();
+  const texts = await sinceSwitchedOn();
   expect(texts).toHaveLength(1);
   expect(texts[0]).toMatchObject({ to: "+61455333444", from: "SuaHair" });
   expect(texts[0].body).toMatch(/^Booked, Nina! Men's Cut with Elly Lee, \w+ \d+ \w+ at 4:00 PM\. Sua Hair Studio$/);
 
   // 5. the log the owner sees holds no message and no full number
   const log = await readCollection("smsLog");
-  expect(log).toHaveLength(1);
-  expect(log[0]).toMatchObject({ kind: "confirmed", status: "sent", toEnding: "444" });
+  const ninas = log.filter((l) => l.toEnding === "444");
+  expect(ninas).toHaveLength(1);
+  expect(ninas[0]).toMatchObject({ kind: "confirmed", status: "sent" });
   expect(JSON.stringify(log)).not.toContain("0455333444");
   expect(JSON.stringify(log)).not.toContain("Nina");
   await page.goto("/admin/manage?section=messages");
@@ -172,7 +176,10 @@ test("TC-114 a booking becomes a text in the owner's wording; off means nothing;
 
   // 6. allowing texts again clears the flag
   await page.goto("/admin/clients/0455111222");
+  // wait for the client to have loaded as opted out, so the click can only mean "allow"
+  await expect(page.getByTestId("hk-texts")).toHaveText(/Allow texts/);
   await page.getByTestId("hk-texts").click();
+  await expect(page.getByTestId("hk-texts")).toHaveText(/Stop texts/);
   await expect(page.getByTestId("no-texts-badge")).toHaveCount(0);
   await expect
     .poll(async () => (await readCollection("clients")).find((c) => c.id === "0455111222")?.smsOptOut)
