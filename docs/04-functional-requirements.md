@@ -812,3 +812,23 @@ A stylist signs in (separate login page) and sees a **read-only** schedule of th
 - [x] Dark mode toggles, survives a reload, stays off the booking site; phone toggle (`e2e/20-dark-mode.spec.ts` TC-161)
 - [x] The Manage tests open each tab before acting (`e2e/03-admin-pages.spec.ts`, TC-028 to TC-032)
 - [ ] Apply to all stylists, and the fixed day arrows / date button: **no automated test**; checked by hand only
+
+## FR-040 — Client badges, notes, alerts, the heart and finding a client
+
+**Description:** (DEC-069 to DEC-072)
+
+- **Client record.** Birthday (day and month, year optional, owner-only; kept, exported and anonymised as before), `firstVisitAt` / `lastVisitAt`, and three badges: **Loyal**, **Lapsed**, **High spender**. Numbers are editable in Manage > Policies > Client badges. Badges show in the client directory (with filters) and on the client page; a stylist sees Loyal and Lapsed on their own clients, never High spender.
+- **Notes.** Timestamped and attributed; the author edits or deletes their own, the owner moderates; newest first (pinned first). A reminder says to keep them factual and professional.
+- **Appointment note.** A staff-only note on a booking (drawer, or the booking form) is copied into the client's notes with the visit's date and service, edited in place, removed when cleared.
+- **Alerts.** A note marked Alert shows a badge on the client page, timeline, bookings list, Today agenda, the booking drawer and the booking form, and a popup that must be acknowledged when the client is chosen or the booking is opened. Staff only.
+- **The heart.** A booking the client asked a particular stylist for shows a heart, cannot be dragged, and rescheduling it needs a confirmation. Online, a customer who names a stylist is asked what should happen if they can't make it (flexible by default, or "[Name] only - call me first"); only the second gives the heart.
+- **Finding a client.** In the booking form, search by mobile number (04 or +61, from 4 digits) or name, see details and history, then add them; no match creates a client when the booking is saved; never two clients for one number.
+
+**Acceptance criteria:**
+
+- [x] Thresholds, boundaries, windows, ties and phone normalisation (`tests/unit/clientCategories.test.ts`, `tests/unit/requestedStylist.test.ts`)
+- [x] Rules: every new field denied to the public, stylists limited to their own clients, owner as specified (`tests/firestore/clientsRules.test.ts`)
+- [x] Functions: badges and dates on commands, the trigger and the nightly settle; alerts; the appointment note copy; the heart (`tests/functions/clientBadgesNotes.test.ts`)
+- [x] Browser: notes, alert popup, finder, no duplicates, heart, thresholds, stylist view (`e2e/26-clients-notes-alerts.spec.ts`, TC-170 to TC-179)
+- [ ] The three new Firestore indexes (`clients`: categories + lastVisit; `clientCards`: stylistIds + hasAlert) are in `firestore.indexes.json` but **not deployed**; the emulator does not check indexes
+- [ ] Imported Fresha clients get badges only after the next recompute or nightly run; **not tested against real imported data**

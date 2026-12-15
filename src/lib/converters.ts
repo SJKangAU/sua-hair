@@ -74,6 +74,12 @@ export const bookingConverter: FirestoreDataConverter<Booking> = {
       clientId: d.clientId,
       needsConsultation: d.needsConsultation === true ? true : undefined,
       consultation: d.consultation && typeof d.consultation === "object" ? d.consultation : undefined,
+      // the heart (the client asked for this stylist) and the staff-only note on the appointment (DEC-070, DEC-071)
+      requestedStylist: d.requestedStylist === true ? true : undefined,
+      staffNote: typeof d.staffNote === "string" && d.staffNote ? d.staffNote : undefined,
+      staffNoteBy: typeof d.staffNoteBy === "string" ? d.staffNoteBy : undefined,
+      staffNoteByUid: typeof d.staffNoteByUid === "string" ? d.staffNoteByUid : undefined,
+      staffNoteAt: typeof d.staffNoteAt === "string" ? d.staffNoteAt : undefined,
       createdAt: d.createdAt ?? "",
     };
   },

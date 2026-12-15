@@ -134,6 +134,8 @@ export interface ParsedBookingRequest {
   requestId?: string;
   /** Ticked the optional box to hear about coming back (FR-030) */
   marketingConsent?: boolean;
+  /** "Only this stylist - call me first": with a named stylist this puts the heart on the booking (DEC-071) */
+  stylistOnly?: boolean;
   /** The colour consultation answers, cleaned. Whether they are REQUIRED depends on the services. */
   consultation?: Consultation;
 }
@@ -244,6 +246,7 @@ export const parseBookingRequest = (raw: unknown): ParsedBookingRequest => {
     ...(notes ? { notes } : {}),
     ...(requestId ? { requestId } : {}),
     ...(r.marketingConsent === true ? { marketingConsent: true } : {}),
+    ...(r.stylistOnly === true ? { stylistOnly: true } : {}),
     ...(consultation ? { consultation } : {}),
   };
 };
@@ -630,6 +633,11 @@ export const createBookingRequestCore = async (
         // the optional tick-box; a move of an existing booking carries no new consent
         ...(input.marketingConsent && !old ? { marketingConsent: true } : {}),
         ...(wantsAny ? { assignedAutomatically: true } : {}),
+        // the heart: the customer said "this stylist only" (a named stylist alone is just a choice), or is
+        // moving a booking that already had one and keeps the same stylist
+        ...(!wantsAny && (input.stylistOnly || (old?.requestedStylist === true && old.stylistId === stylist.id))
+          ? { requestedStylist: true }
+          : {}),
         ...(old
           ? {
               replacesBookingId: old.id,

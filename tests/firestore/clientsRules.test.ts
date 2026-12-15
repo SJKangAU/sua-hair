@@ -1,8 +1,8 @@
 // tests/firestore/clientsRules.test.ts
 // The permission matrix for the clients collections (DEC-044 to DEC-049): clients
 // (owner only: spend, blocked reason, email), clientCards (a stylist reads only
-// their own clients' cards), notes (append-only, authored; a stylist may delete or
-// pin only their own), the audit trail (owner, write-once) and the backfill ledger.
+// their own clients' cards), notes (authored; the author edits or deletes their own, the owner
+// moderates any; alerts and appointment notes, DEC-070), the audit trail (owner, write-once) and the backfill ledger.
 // Owner / stylist / other stylist / unprovisioned / anonymous. `npm run test:rules`.
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import {
@@ -10,6 +10,8 @@ import {
   assertSucceeds,
   type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
+import firebase from "firebase/compat/app";
+import "firebase/compat/firestore";
 import {
   OWNER_UID,
   STYLIST_UID,
@@ -164,7 +166,7 @@ describe("clientCards: a stylist reads only their own clients, and a card holds 
   });
 });
 
-describe("notes: append-only, authored, owner and the client's own stylists", () => {
+describe("notes: authored, edited by their author, moderated by the owner", () => {
   it("the owner reads any client's notes and can add, pin and delete any", async () => {
     const db = owner();
     await assertSucceeds(db.collection(`clients/${THEIRS}/notes`).get());
@@ -195,24 +197,217 @@ describe("notes: append-only, authored, owner and the client's own stylists", ()
     await assertFails(db.doc(`clients/${THEIRS}/notes/y`).set(note(STYLIST_UID)));
   });
 
-  it("a stylist can delete and pin only their own notes; never edit anyone's text", async () => {
+  it("a stylist edits, pins and deletes only their own notes, never anyone else's", async () => {
     const db = stylist();
     await assertSucceeds(db.doc(`clients/${MINE}/notes/by-stylist`).update({ pinned: true }));
-    await assertFails(db.doc(`clients/${MINE}/notes/by-stylist`).update({ text: "rewritten" }));
-    await assertFails(db.doc(`clients/${MINE}/notes/by-stylist`).update({ authorUid: OWNER_UID }));
+    await assertSucceeds(
+      db.doc(`clients/${MINE}/notes/by-stylist`).update({ text: "rewritten", editedAt: "2026-10-02T00:00:00.000Z" }),
+    );
+    await assertFails(db.doc(`clients/${MINE}/notes/by-owner`).update({ text: "rewritten", editedAt: "2026-10-02T00:00:00.000Z" }));
     await assertFails(db.doc(`clients/${MINE}/notes/by-owner`).update({ pinned: true }));
     await assertFails(db.doc(`clients/${MINE}/notes/by-owner`).delete());
     await assertSucceeds(db.doc(`clients/${MINE}/notes/by-stylist`).delete());
   });
 
-  it("the owner cannot edit a note's text either (append-only)", async () => {
-    await assertFails(owner().doc(`clients/${MINE}/notes/by-stylist`).update({ text: "rewritten" }));
+  it("the author, the date and the booking link of a note can never change, and an edit must say when", async () => {
+    for (const db of [stylist(), owner()]) {
+      const ref = db.doc(`clients/${MINE}/notes/by-stylist`);
+      await assertFails(ref.update({ authorUid: OWNER_UID }));
+      await assertFails(ref.update({ authorName: "Someone else" }));
+      await assertFails(ref.update({ createdAt: "2020-01-01T00:00:00.000Z" }));
+      await assertFails(ref.update({ bookingId: "b1" }));
+      await assertFails(ref.update({ text: "rewritten" })); // no editedAt
+      await assertFails(ref.update({ text: "", editedAt: "2026-10-02T00:00:00.000Z" }));
+      await assertFails(ref.update({ text: "x".repeat(2001), editedAt: "2026-10-02T00:00:00.000Z" }));
+    }
   });
 
-  it("an unprovisioned account and an anonymous visitor cannot read or write notes", async () => {
+  it("the owner moderates: edits and deletes any note", async () => {
+    const db = owner();
+    await assertSucceeds(
+      db.doc(`clients/${MINE}/notes/by-stylist`).update({ text: "moderated", editedAt: "2026-10-02T00:00:00.000Z" }),
+    );
+    await assertSucceeds(db.doc(`clients/${MINE}/notes/by-stylist`).delete());
+  });
+
+  it("a note can be an alert: set when written, then marked or cleared by its author or the owner", async () => {
+    const db = stylist();
+    await assertSucceeds(db.doc(`clients/${MINE}/notes/al`).set(note(STYLIST_UID, { alert: true })));
+    await assertFails(db.doc(`clients/${MINE}/notes/al2`).set(note(STYLIST_UID, { alert: "yes" })));
+    await assertSucceeds(db.doc(`clients/${MINE}/notes/by-stylist`).update({ alert: true }));
+    await assertSucceeds(db.doc(`clients/${MINE}/notes/by-stylist`).update({ alert: false }));
+    await assertFails(db.doc(`clients/${MINE}/notes/by-owner`).update({ alert: true })); // not theirs
+    await assertSucceeds(owner().doc(`clients/${MINE}/notes/by-stylist`).update({ alert: true }));
+    await assertFails(stylist().doc(`clients/${THEIRS}/notes/n`).update({ alert: true })); // not their client
+  });
+
+  it("an appointment note (copied by the server) cannot be created from a browser, and its text is edited on the booking", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`clients/${MINE}/notes/booking-b1`).set(
+        note(STYLIST_UID, { bookingId: "b1", bookingDate: "2026-10-01", serviceName: "Cut" }),
+      );
+    });
+    await assertFails(stylist().doc(`clients/${MINE}/notes/booking-b2`).set(note(STYLIST_UID, { bookingId: "b2" })));
+    await assertFails(owner().doc(`clients/${MINE}/notes/booking-b2`).set(note(OWNER_UID, { bookingId: "b2" })));
+    const mine = stylist().doc(`clients/${MINE}/notes/booking-b1`);
+    await assertFails(mine.update({ text: "rewritten", editedAt: "2026-10-02T00:00:00.000Z" }));
+    await assertSucceeds(mine.update({ alert: true })); // an appointment note can still be marked as an alert
+    await assertSucceeds(mine.update({ pinned: true }));
+    await assertFails(mine.delete()); // cleared on the booking instead
+    await assertSucceeds(owner().doc(`clients/${MINE}/notes/booking-b1`).delete()); // the owner may remove it
+  });
+
+  it("an unprovisioned account and an anonymous visitor cannot read or write notes, alerts included", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`clients/${MINE}/notes/al`).set(note(STYLIST_UID, { alert: true }));
+    });
     for (const db of [nobody(), anon()]) {
       await assertFails(db.collection(`clients/${MINE}/notes`).get());
+      await assertFails(db.doc(`clients/${MINE}/notes/al`).get());
+      await assertFails(db.collection(`clients/${MINE}/notes`).where("alert", "==", true).get());
       await assertFails(db.doc(`clients/${MINE}/notes/z`).set(note("nobody-uid")));
+      await assertFails(db.doc(`clients/${MINE}/notes/al`).update({ alert: false }));
+      await assertFails(db.doc(`clients/${MINE}/notes/al`).delete());
+    }
+  });
+});
+
+describe("DEC-069 / 065 / 066: the new private fields (birthday, badges, alerts, thresholds, staff note, heart)", () => {
+  const withNew = async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await db.doc(`clients/${MINE}`).update({
+        birthday: "03-12",
+        categories: ["loyal", "highSpender"],
+        alerts: [{ noteId: "al", text: "Needs a patch test first" }],
+        firstVisitAt: "2025-01-01",
+        lastVisitAt: "2026-10-01",
+      });
+      await db.doc(`clientCards/${MINE}`).update({
+        categories: ["loyal"],
+        alerts: [{ noteId: "al", text: "Needs a patch test first" }],
+        hasAlert: true,
+      });
+      await db.doc(`clientCards/${THEIRS}`).update({ alerts: [{ noteId: "x", text: "Other stylist's alert" }], hasAlert: true });
+      await db.doc("privateSettings/clientCategories").set({
+        loyalVisits: 5, loyalMonths: 12, lapsedDays: 120, lapsedMinVisits: 2, highSpendAmount: 1000, highSpendMonths: 12,
+      });
+      await db.doc("bookings/own").update({ requestedStylist: true, staffNote: "Likes a quiet chair" });
+    });
+  };
+
+  it("birthday, badges (High spender included), dates and alerts on the client are owner-only", async () => {
+    await withNew();
+    await assertSucceeds(owner().doc(`clients/${MINE}`).get());
+    for (const db of [stylist(), otherStylist(), nobody(), anon()]) {
+      await assertFails(db.doc(`clients/${MINE}`).get());
+      await assertFails(db.collection("clients").where("categories", "array-contains", "highSpender").get());
+      await assertFails(db.collection("clients").where("birthday", "==", "03-12").get());
+      await assertFails(db.doc(`clients/${MINE}`).update({ birthday: "01-01" }));
+      await assertFails(db.doc(`clients/${MINE}`).update({ categories: ["loyal"] }));
+    }
+    await assertSucceeds(owner().doc(`clients/${MINE}`).update({ birthday: "01-01" }));
+  });
+
+  it("a stylist reads the Loyal / Lapsed badges and alerts of their own client's card, never another stylist's", async () => {
+    await withNew();
+    const own = await assertSucceeds(stylist().doc(`clientCards/${MINE}`).get());
+    if (JSON.stringify(own.data()).includes("highSpender")) throw new Error("the card carries High spender");
+    await assertFails(stylist().doc(`clientCards/${THEIRS}`).get());
+    // the shared alert directory: a stylist's query pinned to their own clients works, an open one does not
+    await assertSucceeds(
+      stylist().collection("clientCards").where("stylistIds", "array-contains", "stylist-1").where("hasAlert", "==", true).get(),
+    );
+    await assertFails(stylist().collection("clientCards").where("hasAlert", "==", true).get());
+    await assertSucceeds(owner().collection("clientCards").where("hasAlert", "==", true).get());
+  });
+
+  it("a stylist cannot write alerts, badges or the flag onto a card", async () => {
+    await withNew();
+    await assertFails(stylist().doc(`clientCards/${MINE}`).update({ alerts: [], hasAlert: false }));
+    await assertFails(stylist().doc(`clientCards/${MINE}`).update({ categories: ["loyal", "lapsed"] }));
+  });
+
+  it("the public and unprovisioned accounts read no card, alert or badge", async () => {
+    await withNew();
+    for (const db of [nobody(), anon()]) {
+      await assertFails(db.doc(`clientCards/${MINE}`).get());
+      await assertFails(db.collection("clientCards").where("hasAlert", "==", true).get());
+      await assertFails(db.collection("clientCards").get());
+    }
+  });
+
+  it("the badge thresholds are owner-only to read, and the owner can only save sensible numbers", async () => {
+    await withNew();
+    const doc = (db: ReturnType<typeof owner>) => db.doc("privateSettings/clientCategories");
+    await assertSucceeds(doc(owner()).get());
+    for (const db of [stylist(), otherStylist(), nobody(), anon()]) {
+      await assertFails(doc(db).get());
+      await assertFails(doc(db).set({ loyalVisits: 1, loyalMonths: 1, lapsedDays: 7, lapsedMinVisits: 1, highSpendAmount: 1, highSpendMonths: 1 }));
+    }
+    const ok = { loyalVisits: 4, loyalMonths: 6, lapsedDays: 90, lapsedMinVisits: 2, highSpendAmount: 1500.5, highSpendMonths: 12 };
+    await assertSucceeds(doc(owner()).set(ok));
+    for (const bad of [
+      { ...ok, loyalVisits: 0 },
+      { ...ok, loyalMonths: 61 },
+      { ...ok, lapsedDays: 6 },
+      { ...ok, lapsedMinVisits: 1.5 },
+      { ...ok, highSpendAmount: 0 },
+      { ...ok, highSpendAmount: "1000" },
+      { ...ok, extra: 1 },
+    ]) {
+      await assertFails(doc(owner()).set(bad));
+    }
+    const { highSpendMonths: dropped, ...missing } = ok;
+    void dropped;
+    await assertFails(doc(owner()).set(missing));
+  });
+
+  it("the staff note on a booking: a stylist signs it with their own uid, on their own booking only", async () => {
+    await withNew();
+    const own = stylist().doc("bookings/own");
+    const signed = { staffNote: "Patch test done", staffNoteBy: "Steve", staffNoteByUid: STYLIST_UID, staffNoteAt: "2026-10-02T00:00:00.000Z" };
+    await assertSucceeds(own.update(signed));
+    await assertFails(own.update({ ...signed, staffNoteByUid: OWNER_UID })); // not in someone else's name
+    await assertFails(own.update({ staffNote: "unsigned edit" })); // the writer is stamped with it, and a new time
+    await assertSucceeds(own.update({ staffNote: "Reworded", staffNoteAt: "2026-10-03T00:00:00.000Z" }));
+    // a stylist cannot reword the owner's note under the owner's name or their own old stamp
+    await owner().doc("bookings/own").update({ staffNote: "Owner's note", staffNoteBy: "Owner", staffNoteByUid: OWNER_UID, staffNoteAt: "2026-10-04T00:00:00.000Z" });
+    await assertFails(own.update({ staffNote: "Rewritten by a stylist" }));
+    await assertFails(own.update({ staffNote: "Rewritten by a stylist", staffNoteAt: "2026-10-05T00:00:00.000Z" })); // still the owner's uid
+    await assertSucceeds(
+      own.update({ staffNote: "Mine now", staffNoteBy: "Steve", staffNoteByUid: STYLIST_UID, staffNoteAt: "2026-10-05T00:00:00.000Z" }),
+    );
+    // clearing the note removes the signature with it
+    const gone = firebase.firestore.FieldValue.delete();
+    await assertSucceeds(own.update({ staffNote: gone, staffNoteBy: gone, staffNoteByUid: gone, staffNoteAt: gone }));
+    await assertFails(otherStylist().doc("bookings/own").update(signed)); // not their booking
+    await assertSucceeds(
+      owner().doc("bookings/own").update({ staffNote: "Owner edit", staffNoteBy: "Owner", staffNoteByUid: OWNER_UID, staffNoteAt: "2026-10-02T00:00:00.000Z" }),
+    );
+  });
+
+  it("the heart: only the owner sets or clears it; a stylist cannot, and the public cannot read it", async () => {
+    await withNew();
+    await assertFails(stylist().doc("bookings/own").update({ requestedStylist: false }));
+    await assertFails(stylist().doc("bookings/own").update({ requestedStylist: false, flagged: true }));
+    await assertSucceeds(owner().doc("bookings/own").update({ requestedStylist: false }));
+    for (const db of [nobody(), anon()]) {
+      await assertFails(db.doc("bookings/own").get());
+      await assertFails(db.collection("bookings").where("requestedStylist", "==", true).get());
+    }
+  });
+
+  it("slotBlocks (public) carry no staff note, heart, alert or birthday", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc("slotBlocks/own").set({
+        stylistId: "stylist-1", date: "2026-08-01", time: "10:00 AM", activeTime: 45, totalTime: 75, restTime: 30, status: "confirmed",
+      });
+    });
+    const snap = await assertSucceeds(anon().doc("slotBlocks/own").get());
+    const text = JSON.stringify(snap.data());
+    for (const word of ["staffNote", "requestedStylist", "alert", "birthday"]) {
+      if (text.includes(word)) throw new Error(`slotBlocks exposes ${word}`);
     }
   });
 });

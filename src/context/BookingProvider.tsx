@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import BookingContext from "./BookingContext";
 import useBookings from "../hooks/useBookings";
 import { useSalonData } from "./SalonDataContext";
+import { AlertDirectoryProvider } from "./AlertDirectoryProvider";
 
 // Wrap around AdminDashboardPage so all admin tabs share one Firestore
 // bookings subscription.
@@ -24,6 +25,8 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     updateTimes,
     updatePhases,
     updateNotes,
+    updateStaffNote,
+    setRequestedStylist,
     rescheduleBooking,
   } = useBookings({ stylists, services });
 
@@ -39,10 +42,12 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         updateTimes,
         updatePhases,
         updateNotes,
+        updateStaffNote,
+        setRequestedStylist,
         rescheduleBooking,
       }}
     >
-      {children}
+      <AlertDirectoryProvider>{children}</AlertDirectoryProvider>
     </BookingContext.Provider>
   );
 };

@@ -330,7 +330,7 @@ describe("import: client records", () => {
     });
     expect((await clientDoc(1))!.searchTokens).toEqual(["test", "client"]);
     expect(await clientDoc(3)).toMatchObject({ blocked: true });
-    expect(Object.keys((await cardDoc(1))!).sort()).toEqual(["blocked", "id", "name", "nameLower", "phone", "searchTokens", "stylistIds", "tags"]);
+    expect(Object.keys((await cardDoc(1))!).sort()).toEqual(["blocked", "categories", "id", "name", "nameLower", "phone", "searchTokens", "stylistIds", "tags"]);
     expect(await cardDoc(3)).toMatchObject({ blocked: true });
     expect((await ledgerChunks("b1")).flat().length).toBe(3);
   });

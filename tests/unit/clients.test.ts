@@ -328,7 +328,7 @@ describe("the client document", () => {
       NOW,
     );
     const card = clientCardOf(full, "0400000001");
-    expect(Object.keys(card).sort()).toEqual(["blocked", "id", "name", "nameLower", "phone", "searchTokens", "stylistIds", "tags"]);
+    expect(Object.keys(card).sort()).toEqual(["blocked", "categories", "id", "name", "nameLower", "phone", "searchTokens", "stylistIds", "tags"]);
     expect(JSON.stringify(card)).not.toMatch(/500|Private reason|example\.test/);
     expect(card.stylistIds).toEqual(["steve"]);
   });

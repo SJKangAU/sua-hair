@@ -7,6 +7,7 @@
 //     someone else took the slot in the meantime
 // The drawer stays open afterwards — it re-renders with the new details.
 
+import { HEART_MOVE_NOTICE, needsHeartConfirmation } from "../../../lib/requestedStylist";
 import { useMemo, useState } from "react";
 import { useBookingContext } from "../../../context/BookingContext";
 import { useSalonData } from "../../../context/SalonDataContext";
@@ -109,7 +110,10 @@ const RescheduleForm = ({ booking, onDone }: Props) => {
     ? `${stylistName} is already booked at that time: ${describeConflict(clash)}.`
     : null;
 
-  const canMove = !unchanged && !clash && !!date && !!time && !saving;
+  // a client who asked for this stylist (the heart): moving them needs a deliberate "I have checked"
+  const [heartChecked, setHeartChecked] = useState(false);
+  const heartCheck = needsHeartConfirmation(booking, { stylistId, date, time });
+  const canMove = !unchanged && !clash && !!date && !!time && !saving && (!heartCheck || heartChecked);
 
   const handleMove = async () => {
     setSaving(true);
@@ -211,6 +215,18 @@ const RescheduleForm = ({ booking, onDone }: Props) => {
         >
           The salon is closed on this date. You can still book it in.
         </p>
+      )}
+
+      {heartCheck && (
+        <label
+          data-testid="heart-move-confirm"
+          style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: "0.875rem", padding: "0.6rem 0.75rem", border: "2px solid var(--ink)", borderRadius: 6, fontSize: "var(--text-sm)" }}
+        >
+          <input type="checkbox" checked={heartChecked} onChange={(e) => setHeartChecked(e.target.checked)} style={{ marginTop: 3 }} />
+          <span>
+            <strong>{HEART_MOVE_NOTICE}</strong> I have checked with them.
+          </span>
+        </label>
       )}
 
       <div style={{ marginTop: "0.875rem" }}>

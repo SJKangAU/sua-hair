@@ -72,6 +72,8 @@ interface UseBookings {
   // Replace this booking's phases (see updatePhases below)
   updatePhases: (id: string, phases: Phase[]) => Promise<void>;
   updateNotes: (id: string, notes: string) => Promise<void>;
+  updateStaffNote: (id: string, text: string, author: { uid: string; name: string }) => Promise<void>;
+  setRequestedStylist: (id: string, requested: boolean) => Promise<void>;
   rescheduleBooking: (id: string, target: RescheduleTarget) => Promise<void>;
 }
 
@@ -317,6 +319,61 @@ const useBookings = (salon: SalonLookup): UseBookings => {
     }
   }, []);
 
+  // Save the staff-only note on a booking (DEC-070). The server copies it into the client's
+  // history; clearing it removes that entry. Signed with the writer so the history shows who.
+  const updateStaffNote = useCallback(
+    async (id: string, text: string, author: { uid: string; name: string }) => {
+      const previous = bookingsRef.current.find((b) => b.id === id);
+      if (!previous) return;
+      const trimmed = text.trim();
+      const at = new Date().toISOString();
+      const patch = trimmed
+        ? { staffNote: trimmed, staffNoteBy: author.name.slice(0, 100), staffNoteByUid: author.uid, staffNoteAt: at }
+        : {
+            staffNote: deleteField(),
+            staffNoteBy: deleteField(),
+            staffNoteByUid: deleteField(),
+            staffNoteAt: deleteField(),
+          };
+      setBookings((prev) =>
+        prev.map((b) => {
+          if (b.id !== id) return b;
+          const next = { ...b };
+          if (trimmed) Object.assign(next, { staffNote: trimmed, staffNoteBy: author.name, staffNoteByUid: author.uid, staffNoteAt: at });
+          else {
+            delete next.staffNote;
+            delete next.staffNoteBy;
+            delete next.staffNoteByUid;
+            delete next.staffNoteAt;
+          }
+          return next;
+        }),
+      );
+      try {
+        await updateDoc(doc(db, "bookings", id), patch);
+      } catch (err) {
+        console.error("Error updating the staff note:", err);
+        setBookings((prev) => prev.map((b) => (b.id === id ? previous : b)));
+        throw err;
+      }
+    },
+    [],
+  );
+
+  // The heart: this client asked for this stylist, so the booking is not to be moved around (DEC-071)
+  const setRequestedStylist = useCallback(async (id: string, requested: boolean) => {
+    const previous = bookingsRef.current.find((b) => b.id === id);
+    if (!previous) return;
+    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, requestedStylist: requested } : b)));
+    try {
+      await updateDoc(doc(db, "bookings", id), { requestedStylist: requested ? true : deleteField() });
+    } catch (err) {
+      console.error("Error updating the requested-stylist mark:", err);
+      setBookings((prev) => prev.map((b) => (b.id === id ? previous : b)));
+      throw err;
+    }
+  }, []);
+
   // Move a booking to a new date / time / stylist.
   //  1. Refuses cancelled / no-show bookings (restore them first)
   //  2. Runs the walk-in conflict check against the target stylist's day,
@@ -444,6 +501,8 @@ const useBookings = (salon: SalonLookup): UseBookings => {
     updateTimes,
     updatePhases,
     updateNotes,
+    updateStaffNote,
+    setRequestedStylist,
     rescheduleBooking,
   };
 };

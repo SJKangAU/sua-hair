@@ -2,14 +2,16 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "-c",
       "e2e/playwright.config.ts",
-      "e2e/07-stylist-order.spec.ts"
+      "e2e/02-admin-today.spec.ts",
+      "-g",
+      "TC-012"
     ],
-    "configFile": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\playwright.config.ts",
-    "rootDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/e2e",
+    "configFile": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\playwright.config.ts",
+    "rootDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair-batch2/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -25,7 +27,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/test-results",
+        "outputDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair-batch2/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -33,7 +35,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/e2e",
+        "testDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair-batch2/e2e",
         "testIgnore": [],
         "testMatch": [
           "/.*\\.spec\\.ts/"
@@ -45,15 +47,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\test-results",
+        "outputDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e",
-        "snapshotDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e",
+        "testDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e",
+        "snapshotDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e",
         "testIgnore": [],
         "testMatch": {},
         "timeout": 90000,
@@ -112,14 +114,14 @@
   },
   "suites": [
     {
-      "title": "07-stylist-order.spec.ts",
-      "file": "07-stylist-order.spec.ts",
+      "title": "02-admin-today.spec.ts",
+      "file": "02-admin-today.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "with no `order` saved, the existing order is kept everywhere",
-          "ok": true,
+          "title": "TC-012 clicking empty time opens the create form pre-filled with that stylist, time and a 30-minute block",
+          "ok": false,
           "tags": [],
           "tests": [
             {
@@ -128,7 +130,7 @@
                 {
                   "type": "serial",
                   "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
+                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts",
                     "line": 0,
                     "column": 0
                   }
@@ -141,396 +143,72 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1677,
-                  "errors": [],
+                  "status": "failed",
+                  "duration": 10486,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('create-preview-label')\nExpected: \u001b[32m\"1\u001b[7m1:00\u001b[27m – 11:\u001b[7m30\u001b[27m am\"\u001b[39m\nReceived: \u001b[31m\"1\u001b[7m0:45\u001b[27m – 11:\u001b[7m15\u001b[27m am\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('create-preview-label') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('create-preview-label')\u001b[22m\n\u001b[2m    23 × locator resolved to <span data-testid=\"create-preview-label\">10:45 – 11:15 am</span>\u001b[22m\n\u001b[2m       - unexpected value \"10:45 – 11:15 am\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('create-preview-label')\nExpected: \u001b[32m\"1\u001b[7m1:00\u001b[27m – 11:\u001b[7m30\u001b[27m am\"\u001b[39m\nReceived: \u001b[31m\"1\u001b[7m0:45\u001b[27m – 11:\u001b[7m15\u001b[27m am\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('create-preview-label') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('create-preview-label')\u001b[22m\n\u001b[2m    23 × locator resolved to <span data-testid=\"create-preview-label\">10:45 – 11:15 am</span>\u001b[22m\n\u001b[2m       - unexpected value \"10:45 – 11:15 am\"\u001b[22m\n\n    at C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts:143:58",
+                    "location": {
+                      "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts",
+                      "column": 58,
+                      "line": 143
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 141 |\u001b[39m   \u001b[36mconst\u001b[39m column \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m\"timeline-column-ethan\"\u001b[39m)\u001b[33m.\u001b[39mboundingBox())\u001b[33m!\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 142 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mmove(column\u001b[33m.\u001b[39mx \u001b[33m+\u001b[39m column\u001b[33m.\u001b[39mwidth \u001b[33m/\u001b[39m \u001b[35m2\u001b[39m\u001b[33m,\u001b[39m column\u001b[33m.\u001b[39my \u001b[33m+\u001b[39m (\u001b[35m11\u001b[39m \u001b[33m*\u001b[39m \u001b[35m60\u001b[39m \u001b[33m+\u001b[39m \u001b[35m10\u001b[39m \u001b[33m-\u001b[39m \u001b[35m10\u001b[39m \u001b[33m*\u001b[39m \u001b[35m60\u001b[39m) \u001b[33m*\u001b[39m \u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 143 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m\"create-preview-label\"\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m\"11:00 – 11:30 am\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 144 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(column\u001b[33m.\u001b[39mx \u001b[33m+\u001b[39m column\u001b[33m.\u001b[39mwidth \u001b[33m/\u001b[39m \u001b[35m2\u001b[39m\u001b[33m,\u001b[39m column\u001b[33m.\u001b[39my \u001b[33m+\u001b[39m (\u001b[35m11\u001b[39m \u001b[33m*\u001b[39m \u001b[35m60\u001b[39m \u001b[33m+\u001b[39m \u001b[35m10\u001b[39m \u001b[33m-\u001b[39m \u001b[35m10\u001b[39m \u001b[33m*\u001b[39m \u001b[35m60\u001b[39m) \u001b[33m*\u001b[39m \u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 145 |\u001b[39m   \u001b[36mconst\u001b[39m d \u001b[33m=\u001b[39m dialog(page)\u001b[33m;\u001b[39m\n \u001b[90m 146 |\u001b[39m   \u001b[36mawait\u001b[39m expect(d)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts",
+                        "column": 58,
+                        "line": 143
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('create-preview-label')\nExpected: \u001b[32m\"1\u001b[7m1:00\u001b[27m – 11:\u001b[7m30\u001b[27m am\"\u001b[39m\nReceived: \u001b[31m\"1\u001b[7m0:45\u001b[27m – 11:\u001b[7m15\u001b[27m am\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('create-preview-label') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('create-preview-label')\u001b[22m\n\u001b[2m    23 × locator resolved to <span data-testid=\"create-preview-label\">10:45 – 11:15 am</span>\u001b[22m\n\u001b[2m       - unexpected value \"10:45 – 11:15 am\"\u001b[22m\n\n\n  141 |   const column = (await page.getByTestId(\"timeline-column-ethan\").boundingBox())!;\n  142 |   await page.mouse.move(column.x + column.width / 2, column.y + (11 * 60 + 10 - 10 * 60) * 2);\n> 143 |   await expect(page.getByTestId(\"create-preview-label\")).toHaveText(\"11:00 – 11:30 am\");\n      |                                                          ^\n  144 |   await page.mouse.click(column.x + column.width / 2, column.y + (11 * 60 + 10 - 10 * 60) * 2);\n  145 |   const d = dialog(page);\n  146 |   await expect(d).toBeVisible();\n    at C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts:143:58"
+                    }
+                  ],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-01T14:09:47.340Z",
+                  "startTime": "2026-11-07T10:50:34.617Z",
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
+                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts",
                         "line": 0,
                         "column": 0
                       }
                     }
                   ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-4b0fe4dcb371fb50b676",
-          "file": "07-stylist-order.spec.ts",
-          "line": 68,
-          "column": 1
-        },
-        {
-          "title": "the owner sees drag handles and Move up / Move down on every row; the ends are disabled",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\test-results\\02-admin-today-TC-012-clic-41392--time-and-a-30-minute-block\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\test-results\\02-admin-today-TC-012-clic-41392--time-and-a-30-minute-block\\error-context.md"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\test-results\\02-admin-today-TC-012-clic-41392--time-and-a-30-minute-block\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\02-admin-today.spec.ts",
+                    "column": 58,
+                    "line": 143
                   }
                 }
               ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 378,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:51.249Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
+              "status": "unexpected"
             }
           ],
-          "id": "379400aefc0e1ba896fc-7af753a3f2e1eab806e4",
-          "file": "07-stylist-order.spec.ts",
-          "line": 75,
-          "column": 1
-        },
-        {
-          "title": "Move up changes the order, saves only `order`, and persists after reload",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2193,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:51.639Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-78a2fb60fa037c9f6749",
-          "file": "07-stylist-order.spec.ts",
-          "line": 86,
-          "column": 1
-        },
-        {
-          "title": "Move down works too",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 509,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:53.842Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-32739979c6332b730308",
-          "file": "07-stylist-order.spec.ts",
-          "line": 113,
-          "column": 1
-        },
-        {
-          "title": "dragging a row by its handle reorders and persists",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1976,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:54.361Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-20c1e3346fe4a3438293",
-          "file": "07-stylist-order.spec.ts",
-          "line": 120,
-          "column": 1
-        },
-        {
-          "title": "keyboard: Space picks a row up, an arrow moves it, Space drops it",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 983,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:56.348Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-872810dfcd415a6626b2",
-          "file": "07-stylist-order.spec.ts",
-          "line": 140,
-          "column": 1
-        },
-        {
-          "title": "a stylist added later (no order) goes after the ordered ones",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 476,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:57.343Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-e2375c932f5a3759ba90",
-          "file": "07-stylist-order.spec.ts",
-          "line": 154,
-          "column": 1
-        },
-        {
-          "title": "if saving fails the order is put back and an error toast is shown",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 90000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1078,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-01T14:09:57.832Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\07-stylist-order.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "379400aefc0e1ba896fc-93ca9307782d9bc5f244",
-          "file": "07-stylist-order.spec.ts",
-          "line": 169,
+          "id": "61f078a1de64b436dfad-8d0f54c8837096a19614",
+          "file": "02-admin-today.spec.ts",
+          "line": 136,
           "column": 1
         }
       ]
@@ -538,11 +216,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-01T14:09:44.045Z",
-    "duration": 15400.855,
-    "expected": 8,
+    "startTime": "2026-11-07T10:50:31.422Z",
+    "duration": 16234.223000000002,
+    "expected": 0,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

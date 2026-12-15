@@ -45,6 +45,7 @@ import {
   exportClientDataCore,
   mergeClientsCore,
   recomputeAllClients,
+  recomputeClient,
   settleClients,
   type Actor,
 } from "./clients";
@@ -233,6 +234,10 @@ export const deleteCustomerData = onCall(
           customerPhone: null,
           customerEmail: null,
           notes: null,
+          staffNote: FieldValue.delete(),
+          staffNoteBy: FieldValue.delete(),
+          staffNoteByUid: FieldValue.delete(),
+          staffNoteAt: FieldValue.delete(),
           // the colour consultation answers are health information about the person
           consultation: FieldValue.delete(),
           anonymisedAt,
@@ -651,9 +656,31 @@ export const onBookingWritten = onDocumentWritten(
   },
 );
 
+/**
+ * onClientNoteWritten - a note on a client was added, edited, marked or unmarked as an alert, or
+ * deleted: the client's alerts (and the card a stylist reads) are brought up to date. Only a
+ * change that touches an alert matters, so ordinary notes cost nothing.
+ */
+export const onClientNoteWritten = onDocumentWritten(
+  { document: "clients/{clientId}/notes/{noteId}", region: FIRESTORE_REGION },
+  async (event) => {
+    const before = event.data?.before.exists ? event.data.before.data() : undefined;
+    const after = event.data?.after.exists ? event.data.after.data() : undefined;
+    const wasAlert = before?.alert === true;
+    const isAlert = after?.alert === true;
+    if (!wasAlert && !isAlert) return;
+    if (wasAlert && isAlert && before?.text === after?.text) return;
+    try {
+      await recomputeClient(db, event.params.clientId, Date.now());
+    } catch (err) {
+      console.error("Client alert sync failed:", err instanceof Error ? err.message : "error");
+    }
+  },
+);
+
 /** settleClients - nightly (Melbourne): a booking's day arrives, so it stops being "next" and becomes a visit. */
 export const settleClientSummaries = onSchedule(
-  { schedule: "30 3 * * *", timeZone: SALON.timeZone, region: REGION, timeoutSeconds: 300 },
+  { schedule: "30 3 * * *", timeZone: SALON.timeZone, region: REGION, timeoutSeconds: 540 },
   async () => {
     const changed = await settleClients(db, Date.now());
     console.log(`Settled ${changed} client summary(ies).`);

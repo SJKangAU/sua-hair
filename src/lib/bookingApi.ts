@@ -89,6 +89,8 @@ export interface BookingRequestInput {
   consent: true;
   /** Ticked the optional box to hear about coming back (FR-030) */
   marketingConsent?: true;
+  /** With a named stylist: "this stylist only, call me first" (the booking gets a heart, DEC-071) */
+  stylistOnly?: true;
   /** the colour consultation answers, required when a chosen service asks for them */
   consultation?: Consultation;
   /** makes a retry of the same request return the same booking */

@@ -38,6 +38,7 @@ What each group of people needs from the platform, written from the point of vie
 | OWN-18 | Edit the booking emails' wording; let customers change or cancel from a link within my policy | FR-027, FR-028 |
 | OWN-19 | Handle stylist days off, invite lapsed clients back (with consent), keep colour formulas and patch tests, and bring in history from Fresha | FR-029, FR-030, FR-031, FR-032 |
 | OWN-20 | See at a glance when a stylist is free during processing, filter the day by stylist, and use the admin comfortably in dark mode | FR-036, FR-038; TC-154, TC-155, TC-160, TC-161 |
+| OWN-22 | Know a client at a glance: Loyal, Lapsed and High spender badges, notes with who wrote them, alerts that cannot be missed, a heart on a booking the client asked a stylist for, and a quick way to find an existing client by mobile number when booking | FR-040; TC-170 to TC-179 |
 
 ## Stylist requirements
 

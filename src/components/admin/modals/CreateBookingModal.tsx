@@ -21,7 +21,14 @@ import { db } from "../../../lib/firebase";
 import { todayString } from "../../../lib/dates";
 import { useSalonData } from "../../../context/SalonDataContext";
 import { writeBookingNotifications } from "../../../lib/notifications";
-import { cleanPhone, validatePhone } from "../../../lib/validation";
+import { normaliseMobile } from "../../../lib/clientImport";
+import { clientIdFromPhone } from "../../../lib/clients";
+import { NOTES_HINT } from "../../../lib/clientActions";
+import { auth } from "../../../lib/firebase";
+import { useClientAlerts } from "../../../hooks/useClientAlerts";
+import ClientFinder from "./ClientFinder";
+import AlertAckDialog from "../AlertAckDialog";
+import { AlertBadge } from "../ClientBadges";
 import { combineServices, fitsGap } from "../../../lib/walkinServices";
 import { phaseWriteFields } from "../../../lib/phaseFields";
 import { validateBookingPhases } from "../../../lib/bookingPhases";
@@ -42,7 +49,7 @@ import Modal from "../../ui/Modal";
 import ConflictNotice from "../ConflictNotice";
 import { formatRangeShort } from "../../../lib/timelineLayout";
 import { formatLength } from "../../../lib/timelineCreate";
-import type { Booking, Phase } from "../../../types";
+import type { Booking, Client, Phase } from "../../../types";
 
 interface Props {
   prefillStylistId?: string;
@@ -147,6 +154,12 @@ const CreateBookingModal = ({
     date: prefillDate || todayString(),
     time: prefillTime,
     notes: "",
+    // a staff-only note, copied into the client's history (DEC-070)
+    staffNote: "",
+    // the client asked for this stylist by name: shows the heart (DEC-071)
+    requestedStylist: false,
+    // the client's record when they were found with the finder (otherwise it follows the phone)
+    clientId: "",
     // the client says they'd like offers and reminders to come back (FR-030): only ticked when they actually said so
     marketing: false,
   });
@@ -248,14 +261,17 @@ const CreateBookingModal = ({
   });
 
   const handlePhoneChange = (value: string) => {
-    setWalkin((prev) => ({ ...prev, customerPhone: value }));
+    // typing a number by hand means it is no longer the client picked in the finder
+    setWalkin((prev) => ({ ...prev, customerPhone: value, clientId: "" }));
     const id = ++lookupId.current; // also cancels any lookup still in flight
-    if (!validatePhone(value)) {
+    // 04.. and +61.. are the same number (the client id is the normalised number)
+    const normalised = normaliseMobile(value);
+    if (!normalised) {
       setLookup(null);
       return;
     }
     setLookup({ status: "loading" });
-    getDoc(doc(db, "customerLookups", cleanPhone(value)))
+    getDoc(doc(db, "customerLookups", normalised))
       .then((snap) => {
         if (id !== lookupId.current) return;
         if (!snap.exists()) {
@@ -294,6 +310,21 @@ const CreateBookingModal = ({
         if (id === lookupId.current) setLookup(null);
       });
   };
+
+  // ── Finding an existing client (DEC-072) ──────────────────────────────────
+  const useFoundClient = (c: Client) => {
+    lastAutofill.current = c.name;
+    lookupId.current += 1; // cancels any phone lookup still in flight
+    setLookup(c.blocked ? { status: "blocked" } : { status: "found", visits: c.totalVisits, lastVisit: c.lastVisit });
+    setWalkin((prev) => ({ ...prev, customerName: c.name, customerPhone: c.phone, clientId: c.id }));
+  };
+
+  // The client this booking is for: the one picked, else whoever the number belongs to. An alert on
+  // them shows as a badge and as a popup that must be acknowledged, once per client.
+  const bookingClientId = walkin.clientId || clientIdFromPhone(walkin.customerPhone);
+  const clientAlerts = useClientAlerts(bookingClientId);
+  const [ackedClient, setAckedClient] = useState("");
+  const alertToAck = clientAlerts.length > 0 && !!bookingClientId && ackedClient !== bookingClientId;
 
   const toggleService = (serviceId: string) =>
     setWalkin((prev) => ({
@@ -350,7 +381,18 @@ const CreateBookingModal = ({
         status: "confirmed", // walk-ins are auto-confirmed
         customerName: walkin.customerName.trim(),
         customerNameLower: walkin.customerName.trim().toLowerCase(),
-        customerPhone: walkin.customerPhone.trim(),
+        // the normalised number, so 0412.. and +61 412.. are one client and never two
+        customerPhone: normaliseMobile(walkin.customerPhone) ?? walkin.customerPhone.trim(),
+        ...(walkin.clientId && normaliseMobile(walkin.customerPhone) === walkin.clientId ? { clientId: walkin.clientId } : {}),
+        ...(walkin.requestedStylist ? { requestedStylist: true } : {}),
+        ...(walkin.staffNote.trim()
+          ? {
+              staffNote: walkin.staffNote.trim(),
+              staffNoteBy: auth.currentUser?.displayName || auth.currentUser?.email || "Staff",
+              staffNoteByUid: auth.currentUser?.uid ?? "",
+              staffNoteAt: new Date().toISOString(),
+            }
+          : {}),
         stylistId: stylist.id,
         stylistName: stylist.name,
         stylistLevel: stylist.level,
@@ -522,6 +564,15 @@ const CreateBookingModal = ({
       {/* ── Walk-in form ── */}
       {activeTab === "walkin" && (
         <div>
+          {alertToAck && (
+            <AlertAckDialog
+              clientName={walkin.customerName}
+              alerts={clientAlerts}
+              onAcknowledge={() => setAckedClient(bookingClientId ?? "")}
+            />
+          )}
+          <ClientFinder onUse={useFoundClient} />
+
           <label style={labelStyle}>
             Customer Name *
             <input
@@ -544,6 +595,11 @@ const CreateBookingModal = ({
               value={walkin.customerPhone}
               onChange={(e) => handlePhoneChange(e.target.value)}
             />
+            {clientAlerts.length > 0 && (
+              <span style={{ display: "block", marginTop: "0.35rem" }}>
+                <AlertBadge count={clientAlerts.length} />
+              </span>
+            )}
             {lookup && (
               <span
                 role="status"
@@ -602,6 +658,22 @@ const CreateBookingModal = ({
                 </option>
               ))}
             </select>
+          </label>
+
+          <label style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", fontSize: "var(--text-sm)", margin: "-0.5rem 0 1rem", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              data-testid="walkin-requested-stylist"
+              checked={walkin.requestedStylist}
+              onChange={(e) => setWalkin((prev) => ({ ...prev, requestedStylist: e.target.checked }))}
+              style={{ marginTop: 3, accentColor: "var(--ink)" }}
+            />
+            <span>
+              The client asked for this stylist by name
+              <span style={{ display: "block", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+                Shows a heart on the booking so it is not moved around.
+              </span>
+            </span>
           </label>
 
           <fieldset
@@ -881,6 +953,21 @@ const CreateBookingModal = ({
                 setWalkin((prev) => ({ ...prev, notes: e.target.value }))
               }
             />
+          </label>
+
+          <label style={labelStyle}>
+            Staff note (optional)
+            <textarea
+              style={{ ...inputStyle, height: "70px", resize: "vertical" }}
+              data-testid="walkin-staff-note"
+              maxLength={2000}
+              placeholder="For staff only. Also saved to the client's history."
+              value={walkin.staffNote}
+              onChange={(e) => setWalkin((prev) => ({ ...prev, staffNote: e.target.value }))}
+            />
+            <span style={{ display: "block", fontSize: "var(--text-xs)", color: "var(--ink-muted)", fontWeight: 400, marginTop: 4 }}>
+              {NOTES_HINT}
+            </span>
           </label>
 
           <label style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", fontSize: "var(--text-sm)", margin: "0 0 1rem", cursor: "pointer" }}>

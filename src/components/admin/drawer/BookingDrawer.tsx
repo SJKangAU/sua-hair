@@ -58,6 +58,12 @@ import { freeWindowSentence, freeWindows, type FreeWindow } from "../../../lib/p
 import { BookingConflictError } from "../../../lib/bookingConflicts";
 import { useSalonData } from "../../../context/SalonDataContext";
 import { formatDisplayDate } from "../../../lib/dates";
+import { auth } from "../../../lib/firebase";
+import useAppUser from "../../../hooks/useAppUser";
+import { clientIdOfBookingRow, useClientAlerts } from "../../../hooks/useClientAlerts";
+import { NOTES_HINT } from "../../../lib/clientActions";
+import { AlertBadge, RequestedHeart } from "../ClientBadges";
+import AlertAckDialog from "../AlertAckDialog";
 import type { Booking, BookingStatus, Phase } from "../../../types";
 
 interface Props {
@@ -189,13 +195,19 @@ const DrawerContent = ({
   onClose: () => void;
   onBookGap?: Props["onBookGap"];
 }) => {
-  const { bookings, updatePhases, updateNotes } = useBookingContext();
+  const { bookings, updatePhases, updateNotes, updateStaffNote, setRequestedStylist } = useBookingContext();
+  const { appUser } = useAppUser();
+  const isOwner = appUser?.role === "owner";
+  // a client with an alert: a badge here, and a popup that must be acknowledged when the booking is opened
+  const clientAlerts = useClientAlerts(clientIdOfBookingRow(booking));
+  const [alertAcked, setAlertAcked] = useState(false);
   const { salonSettings } = useSalonData();
   const { addToast } = useToastContext();
   const { changeStatus } = useBookingActions();
 
   // Drafts: null means "untouched — show what is saved"
   const [notesDraft, setNotesDraft] = useState<string | null>(null);
+  const [staffNoteDraft, setStaffNoteDraft] = useState<string | null>(null);
   const [phasesDraft, setPhasesDraft] = useState<Phase[] | null>(null);
   const [rescheduling, setRescheduling] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -218,13 +230,16 @@ const DrawerContent = ({
   const savedPhases = resolvePhases(booking);
   const phases = phasesDraft ?? savedPhases;
   const notes = notesDraft ?? booking.notes ?? "";
+  const staffNote = staffNoteDraft ?? booking.staffNote ?? "";
 
   const phasesDirty =
     phasesDraft !== null &&
     JSON.stringify(phasesDraft) !== JSON.stringify(savedPhases);
   const notesDirty =
     notesDraft !== null && notesDraft.trim() !== (booking.notes ?? "").trim();
-  const dirty = phasesDirty || notesDirty;
+  const staffNoteDirty =
+    staffNoteDraft !== null && staffNoteDraft.trim() !== (booking.staffNote ?? "").trim();
+  const dirty = phasesDirty || notesDirty || staffNoteDirty;
 
   const startMinutes = timeStringToMinutes(booking.time);
   const hours = getSalonHoursForDate(booking.date, salonSettings);
@@ -275,8 +290,16 @@ const DrawerContent = ({
         await updatePhases(booking.id, phases);
       }
       if (notesDirty) await updateNotes(booking.id, notes);
+      if (staffNoteDirty) {
+        const user = auth.currentUser;
+        await updateStaffNote(booking.id, staffNote, {
+          uid: user?.uid ?? "",
+          name: user?.displayName || user?.email || "Staff",
+        });
+      }
       setPhasesDraft(null);
       setNotesDraft(null);
+      setStaffNoteDraft(null);
       addToast("Changes saved", "success");
     } catch (err) {
       // A collision found at save time (someone booked the time meanwhile):
@@ -311,6 +334,8 @@ const DrawerContent = ({
       }}
     >
       <Badge variant={booking.status} />
+      {booking.requestedStylist && <RequestedHeart />}
+      {clientAlerts.length > 0 && <AlertBadge count={clientAlerts.length} />}
       {booking.bookingType !== "customer" && (
         <Badge variant={booking.bookingType} />
       )}
@@ -432,6 +457,10 @@ const DrawerContent = ({
   );
 
   return (
+    <>
+      {clientAlerts.length > 0 && !alertAcked && (
+        <AlertAckDialog clientName={booking.customerName} alerts={clientAlerts} onAcknowledge={() => setAlertAcked(true)} />
+      )}
     <Drawer
       title={booking.customerName}
       subtitle={subtitle}
@@ -759,11 +788,67 @@ const DrawerContent = ({
         />
       </Section>
 
+      {/* ── Staff note: copied into the client's history, linked to this booking ── */}
+      {isService && (
+        <Section title="Staff note">
+          <textarea
+            value={staffNote}
+            onChange={(e) => setStaffNoteDraft(e.target.value)}
+            rows={3}
+            maxLength={2000}
+            aria-label="Staff note"
+            data-testid="staff-note-input"
+            placeholder="A note for staff about this appointment (also saved to the client's history)…"
+            style={{
+              width: "100%",
+              padding: "0.65rem 0.75rem",
+              border: "1px solid var(--border-strong)",
+              borderRadius: "8px",
+              fontSize: "var(--text-base)",
+              fontFamily: "var(--font-body)",
+              lineHeight: 1.5,
+              color: "var(--ink)",
+              background: "var(--surface)",
+              resize: "vertical",
+              boxSizing: "border-box",
+            }}
+          />
+          <p style={{ margin: "0.35rem 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            Staff only. {NOTES_HINT}
+          </p>
+          {booking.staffNoteBy && booking.staffNote && (
+            <p data-testid="staff-note-by" style={{ margin: "0.25rem 0 0", fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+              Last written by {booking.staffNoteBy}
+            </p>
+          )}
+        </Section>
+      )}
+
+      {/* ── The client asked for this stylist (the heart): owner sets it ── */}
+      {isService && isOwner && booking.stylistId !== "any" && (
+        <Section title="Stylist request">
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "var(--text-sm)" }}>
+            <input
+              type="checkbox"
+              data-testid="requested-stylist-toggle"
+              checked={!!booking.requestedStylist}
+              onChange={(e) =>
+                void setRequestedStylist(booking.id, e.target.checked).catch(() =>
+                  addToast("Couldn't update the booking. Please try again.", "error"),
+                )
+              }
+            />
+            <span>The client asked for this stylist by name (shows a heart; please don't move it)</span>
+          </label>
+        </Section>
+      )}
+
       {/* ── History ── */}
       <Section title="History">
         <BookingHistory entries={buildHistoryView(booking)} />
       </Section>
     </Drawer>
+    </>
   );
 };
 

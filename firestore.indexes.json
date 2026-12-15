@@ -259,6 +259,34 @@
         }
       ],
       "density": "SPARSE_ALL"
+    },
+    {
+      "collectionGroup": "clients",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "categories",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "lastVisit",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "clientCards",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "stylistIds",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "hasAlert",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []

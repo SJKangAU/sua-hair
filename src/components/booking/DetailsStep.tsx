@@ -38,6 +38,10 @@ interface Props {
   notes: string;
   consent: boolean;
   marketing: boolean;
+  // a named stylist was chosen: ask what should happen if they cannot make it
+  stylistChosen?: boolean;
+  stylistOnly?: boolean;
+  onStylistOnlyChange?: (value: boolean) => void;
   errors: { name?: string; phone?: string; email?: string };
   // a chosen service needs a phone consultation first: the questionnaire is shown and required
   needsConsultation?: boolean;
@@ -88,6 +92,9 @@ const DetailsStep = ({
   notes,
   consent,
   marketing,
+  stylistChosen = false,
+  stylistOnly = false,
+  onStylistOnlyChange,
   errors,
   needsConsultation,
   consultation,
@@ -400,6 +407,34 @@ const DetailsStep = ({
             }}
           />
         </div>
+
+        {/* A named stylist: is this a preference, or the only stylist they want? "Only" puts a heart on
+            the booking so the salon does not move it without calling (DEC-071). Defaults to flexible. */}
+        {stylistChosen && onStylistOnlyChange && (
+          <fieldset
+            data-testid="stylist-preference"
+            style={{ border: "1px solid var(--border)", borderRadius: "8px", padding: "0.75rem 0.9rem", margin: 0, display: "grid", gap: "0.5rem" }}
+          >
+            <legend style={{ ...LABEL_STYLE, padding: "0 0.4rem" }}>If {stylistName} can&apos;t make it</legend>
+            {[
+              { value: false, id: "stylist-flexible", testid: "stylist-flexible", label: `I'm happy with another stylist if ${stylistName} isn't free` },
+              { value: true, id: "stylist-only", testid: "stylist-only", label: `${stylistName} only - please call me before changing anything` },
+            ].map((o) => (
+              <label key={o.id} htmlFor={o.id} style={{ display: "flex", alignItems: "flex-start", gap: "0.625rem", cursor: "pointer", fontSize: "var(--text-sm)", color: "var(--ink)", lineHeight: 1.5 }}>
+                <input
+                  id={o.id}
+                  data-testid={o.testid}
+                  type="radio"
+                  name="stylist-preference"
+                  checked={stylistOnly === o.value}
+                  onChange={() => onStylistOnlyChange(o.value)}
+                  style={{ width: "18px", height: "18px", marginTop: "1px", flexShrink: 0, accentColor: "var(--ink)", cursor: "pointer" }}
+                />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         {/* Privacy consent — required before the booking can be submitted.
             The timestamp of consent is recorded on the booking document by

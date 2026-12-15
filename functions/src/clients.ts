@@ -40,8 +40,13 @@ import {
   type ClientManual,
   type ProfileBooking,
 } from "../../src/lib/clients";
+import {
+  DEFAULT_CATEGORY_THRESHOLDS,
+  effectiveThresholds,
+  type CategoryThresholds,
+} from "../../src/lib/clientCategories";
 import { mergeMarketing } from "../../src/lib/marketing";
-import type { Booking, Client, ClientAuditAction, ClientSource } from "../../src/types";
+import type { Booking, Client, ClientAlert, ClientAuditAction, ClientSource } from "../../src/types";
 import { CommandError } from "./commandErrors";
 import { runTx } from "./tx";
 
@@ -141,6 +146,21 @@ const manualOf = (data: FirebaseFirestore.DocumentData | undefined, lookupBlocke
   ...(typeof data?.allergies === "string" && data.allergies ? { allergies: data.allergies as string } : {}),
 });
 
+const THRESHOLDS_PATH = "privateSettings/clientCategories";
+const MAX_ALERTS = 5;
+
+/** The alert notes of a client, newest first (what the client and its card carry). */
+export const alertsOfNotes = (docs: { id: string; data(): FirebaseFirestore.DocumentData }[]): ClientAlert[] =>
+  docs
+    .map((d) => ({ noteId: d.id, text: String(d.data().text ?? ""), at: String(d.data().createdAt ?? "") }))
+    .filter((a) => a.text)
+    .sort((a, b) => b.at.localeCompare(a.at) || a.noteId.localeCompare(b.noteId))
+    .slice(0, MAX_ALERTS)
+    .map(({ noteId, text }) => ({ noteId, text }));
+
+const alertQuery = (db: Firestore, clientId: string): Query =>
+  db.collection(`clients/${clientId}/notes`).where("alert", "==", true);
+
 const clientRef = (db: Firestore, id: string): DocumentReference => db.doc(`clients/${id}`);
 const cardRef = (db: Firestore, id: string): DocumentReference => db.doc(`clientCards/${id}`);
 
@@ -151,13 +171,16 @@ export const clientDocuments = (
   existing: FirebaseFirestore.DocumentData | undefined,
   lookupBlocked: boolean,
   nowMs: number,
+  thresholds: CategoryThresholds = DEFAULT_CATEGORY_THRESHOLDS,
+  alerts: ClientAlert[] = [],
 ): { client: Omit<Client, "id">; card: ReturnType<typeof clientCardOf> } => {
   const client = buildClient(
     clientId,
     bookings,
-    manualOf(existing, lookupBlocked),
+    { ...manualOf(existing, lookupBlocked), alerts },
     businessToday(nowMs),
     iso(nowMs),
+    thresholds,
   );
   // an anonymised client stays anonymised
   if (existing?.anonymised) client.anonymised = true;
@@ -186,9 +209,11 @@ export const planClientWrite = async (
   options: { source?: ClientSource; setClientIdOn?: string } = {},
 ): Promise<() => void> => {
   if (!clientId || isTombstone(clientId)) return () => undefined;
-  const [existing, lookup, ...snaps] = await Promise.all([
+  const [existing, lookup, settings, alertSnap, ...snaps] = await Promise.all([
     tx.get(clientRef(db, clientId)),
     tx.get(db.doc(`customerLookups/${clientId}`)),
+    tx.get(db.doc(THRESHOLDS_PATH)),
+    tx.get(alertQuery(db, clientId)),
     ...bookingQueries(db, clientId).map((q) => tx.get(q)),
   ]);
   const bookings = mergeSnapshots(snaps, clientId);
@@ -203,6 +228,8 @@ export const planClientWrite = async (
     withSource,
     lookup.get("blocked") === true,
     nowMs,
+    effectiveThresholds(settings.exists ? settings.data() : undefined),
+    alertsOfNotes(alertSnap.docs),
   );
   return () => {
     tx.set(clientRef(db, clientId), client);
@@ -227,16 +254,26 @@ export const recomputeClient = async (
 ): Promise<{ changed: boolean; exists: boolean }> => {
   if (isTombstone(clientId)) return { changed: false, exists: false };
   return runTx(db, async (tx) => {
-    const [existing, lookup, ...snaps] = await Promise.all([
+    const [existing, lookup, settings, alertSnap, ...snaps] = await Promise.all([
       tx.get(clientRef(db, clientId)),
       tx.get(db.doc(`customerLookups/${clientId}`)),
+      tx.get(db.doc(THRESHOLDS_PATH)),
+      tx.get(alertQuery(db, clientId)),
       ...bookingQueries(db, clientId).map((q) => tx.get(q)),
     ]);
     const bookings = [...mergeSnapshots(snaps, clientId).values()];
     const data = existing.exists ? existing.data() : undefined;
     // a client with no bookings and no record is nothing (an unknown number)
     if (!data && bookings.length === 0 && lookup.exists === false) return { changed: false, exists: false };
-    const { client, card } = clientDocuments(clientId, bookings, data, lookup.get("blocked") === true, nowMs);
+    const { client, card } = clientDocuments(
+      clientId,
+      bookings,
+      data,
+      lookup.get("blocked") === true,
+      nowMs,
+      effectiveThresholds(settings.exists ? settings.data() : undefined),
+      alertsOfNotes(alertSnap.docs),
+    );
     // keep the stored createdAt/updatedAt stable when nothing else changed
     const stable = (c: Record<string, unknown>) => {
       const { updatedAt: _u, ...rest } = c;
@@ -271,18 +308,86 @@ export const recomputeAllClients = async (
   return { checked: ids.length, changed };
 };
 
-/** The date has moved on: clients whose next booking is now a visit need refreshing. */
+/**
+ * The date has moved on: clients whose next booking is now a visit need refreshing, and so do
+ * the badges (a visit leaves the 12-month window, a client passes 120 days without one), which
+ * change with the date alone. Every client with a visit is recomputed; a client whose figures
+ * did not change is not written. Runs a few at a time so a few thousand clients finish well
+ * inside the schedule's time limit.
+ */
 export const settleClients = async (db: Firestore, nowMs: number): Promise<number> => {
   const today = businessToday(nowMs);
-  const due = await db
-    .collection("clients")
-    .where("nextBookingDate", ">", "")
-    .where("nextBookingDate", "<=", today)
-    .select()
-    .limit(500)
-    .get();
-  const result = await recomputeAllClients(db, nowMs, due.docs.map((d) => d.id));
-  return result.changed;
+  const [due, visited] = await Promise.all([
+    db
+      .collection("clients")
+      .where("nextBookingDate", ">", "")
+      .where("nextBookingDate", "<=", today)
+      .select()
+      .get(),
+    db.collection("clients").where("totalVisits", ">", 0).select().get(),
+  ]);
+  const ids = [...new Set([...due.docs, ...visited.docs].map((d) => d.id))];
+  let changed = 0;
+  const CONCURRENCY = 10;
+  for (let i = 0; i < ids.length; i += CONCURRENCY) {
+    const results = await Promise.all(ids.slice(i, i + CONCURRENCY).map((id) => recomputeClient(db, id, nowMs)));
+    changed += results.filter((r) => r.changed).length;
+  }
+  return changed;
+};
+
+
+/** The appointment note's id in the client's notes: one per booking, so an edit updates it. */
+export const bookingNoteId = (bookingId: string): string => `booking-${bookingId}`;
+
+const noteText = (v: unknown): string => (typeof v === "string" ? v.trim().slice(0, 2000) : "");
+
+/**
+ * Copies a booking's staff note into its client's history (DEC-070): one note per booking, id
+ * "booking-<bookingId>", linked to the booking with its date and service. Editing the booking's
+ * note updates that entry (its alert and pin, set by staff on the client, are kept); clearing it
+ * or deleting the booking removes the entry. A client that no longer exists (merged, anonymised)
+ * is never recreated for a note: the check and the write are one transaction.
+ */
+export const syncBookingNote = async (
+  db: Firestore,
+  clientId: string | null,
+  bookingId: string,
+  booking: FirebaseFirestore.DocumentData | undefined,
+  nowMs: number,
+): Promise<void> => {
+  if (!clientId || isTombstone(clientId)) return;
+  const noteRef = db.doc(`clients/${clientId}/notes/${bookingNoteId(bookingId)}`);
+  const text = booking ? noteText(booking.staffNote) : "";
+  await runTx(db, async (tx) => {
+    const [client, note] = await Promise.all([tx.get(clientRef(db, clientId)), tx.get(noteRef)]);
+    if (!text || !client.exists) {
+      if (note.exists) tx.delete(noteRef);
+      return;
+    }
+    const b = booking!;
+    const service =
+      Array.isArray(b.services) && b.services.length
+        ? b.services.map((s: { name?: string }) => s.name).filter(Boolean).join(", ")
+        : String(b.serviceName ?? "");
+    const link = {
+      text,
+      authorUid: String(b.staffNoteByUid ?? ""),
+      authorName: String(b.staffNoteBy ?? "Staff").slice(0, 100),
+      bookingId,
+      bookingDate: String(b.date ?? ""),
+      serviceName: service.slice(0, 200),
+    };
+    if (!note.exists) {
+      tx.set(noteRef, {
+        ...link,
+        createdAt: typeof b.staffNoteAt === "string" ? b.staffNoteAt : iso(nowMs),
+        pinned: false,
+      });
+    } else if (note.get("text") !== text || note.get("bookingDate") !== link.bookingDate || note.get("serviceName") !== link.serviceName) {
+      tx.update(noteRef, { ...link, editedAt: typeof b.staffNoteAt === "string" ? b.staffNoteAt : iso(nowMs) });
+    }
+  });
 };
 
 // ── The trigger: keep clients exact after any booking write ──────────────────
@@ -308,7 +413,15 @@ export const clientSyncCore = async (
       await db.doc(`bookings/${bookingId}`).update({ clientId: id });
     }
   }
+  // the staff note on the booking is mirrored into the client's history (and removed from the
+  // client it left, if the booking moved to another)
+  const afterId = after && isServiceBooking(after as ClientBooking) ? clientIdOfBooking(after as ClientBooking) : null;
+  const beforeId = before && isServiceBooking(before as ClientBooking) ? clientIdOfBooking(before as ClientBooking) : null;
   for (const id of ids) await recomputeClient(db, id, nowMs);
+  // only bookings that have, or had, a staff note need the extra transaction
+  if (!noteText(before?.staffNote) && !noteText(after?.staffNote)) return;
+  if (beforeId && beforeId !== afterId) await syncBookingNote(db, beforeId, bookingId, undefined, nowMs);
+  if (afterId) await syncBookingNote(db, afterId, bookingId, after, nowMs);
 };
 
 // ── Owner housekeeping ───────────────────────────────────────────────────────
@@ -456,6 +569,11 @@ export const anonymiseClientCore = async (
       customerPhone: null,
       customerEmail: null,
       notes: null,
+      // the staff note on the appointment is about the person too
+      staffNote: FieldValue.delete(),
+      staffNoteBy: FieldValue.delete(),
+      staffNoteByUid: FieldValue.delete(),
+      staffNoteAt: FieldValue.delete(),
       // the colour consultation answers are health information about the person
       consultation: FieldValue.delete(),
       anonymisedAt: iso(nowMs),

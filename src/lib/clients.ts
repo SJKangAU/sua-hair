@@ -17,12 +17,19 @@
 // clock here, so the same bookings always give the same answer.
 
 import { daysBetweenDates } from "./businessTime";
+import {
+  DEFAULT_CATEGORY_THRESHOLDS,
+  computeCategories,
+  stylistCategories,
+  type CategoryThresholds,
+} from "./clientCategories";
 import { normaliseMobile } from "./clientImport";
 import { marketingStatus, type MarketingSource } from "./marketing";
 import { timeStringToMinutes } from "./scheduling";
 import type {
   Booking,
   Client,
+  ClientAlert,
   ClientCard,
   ClientSource,
   ClientSummary,
@@ -155,6 +162,8 @@ export const EMPTY_SUMMARY: ClientSummary = {
   totalSpend: 0,
   firstVisit: "",
   lastVisit: "",
+  firstVisitAt: "",
+  lastVisitAt: "",
   hasUpcoming: false,
   nextBookingDate: "",
   nextBookingTime: "",
@@ -225,6 +234,8 @@ export const computeClientSummary = (
     totalSpend: Math.round(visits.reduce((n, v) => n + (v.servicePrice ?? 0), 0) * 100) / 100,
     firstVisit: dates[0] ?? "",
     lastVisit: dates[dates.length - 1] ?? "",
+    firstVisitAt: dates[0] ?? "",
+    lastVisitAt: dates[dates.length - 1] ?? "",
     hasUpcoming: !!next,
     nextBookingDate: next?.date ?? "",
     nextBookingTime: next?.time ?? "",
@@ -275,6 +286,7 @@ export interface ClientManual {
   pronouns?: string;
   preferredContact?: PreferredContact;
   allergies?: string;
+  alerts?: ClientAlert[];
 }
 
 export const MAX_ALIASES = 10;
@@ -322,9 +334,15 @@ export const buildClient = (
   manual: ClientManual,
   today: string,
   nowIso: string,
+  thresholds: CategoryThresholds = DEFAULT_CATEGORY_THRESHOLDS,
 ): Omit<Client, "id"> => {
   const mine = bookings.filter(isServiceBooking);
   const summary = computeClientSummary(mine, today);
+  const categories = computeCategories(
+    mine.filter((b) => isVisit(b, today)).map((b) => ({ date: b.date, price: b.servicePrice ?? 0 })),
+    today,
+    thresholds,
+  );
   const named = mine
     .filter((b) => tidyName(b.customerName) && tidyName(b.customerName) !== DELETED_NAME)
     .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
@@ -356,7 +374,9 @@ export const buildClient = (
     createdAt: manual.createdAt ?? nowIso,
     updatedAt: nowIso,
     ...summary,
+    categories,
   };
+  if (manual.alerts?.length) client.alerts = manual.alerts;
   if (manual.nameOverride) client.nameOverride = true;
   if (manual.smsOptOut) client.smsOptOut = true;
   // Consent: the latest agreement (a booking with the box ticked, or the owner's record) unless they have unsubscribed since
@@ -384,11 +404,25 @@ export const clientCardOf = (client: Omit<Client, "id">, id: string): ClientCard
   tags: client.tags,
   ...(client.allergies ? { allergies: client.allergies } : {}),
   ...(client.pronouns ? { pronouns: client.pronouns } : {}),
+  categories: stylistCategories(client.categories) as ClientCard["categories"],
+  // hasAlert lets the timeline ask for just the clients who have one (a list query cannot test a non-empty array)
+  ...(client.alerts?.length ? { alerts: client.alerts, hasAlert: true } : {}),
 });
 
 // ── Directory filters ────────────────────────────────────────────────────────
 
-export type DirectoryFilter = "all" | "lapsed" | "new" | "blocked" | "upcoming" | "noshows";
+// "lapsed" is the older "not seen for 90+ days" list that win-back uses; the three badge filters
+// (DEC-069) use the owner's thresholds and the stored `categories`
+export type DirectoryFilter =
+  | "all"
+  | "lapsed"
+  | "new"
+  | "blocked"
+  | "upcoming"
+  | "noshows"
+  | "badge-loyal"
+  | "badge-lapsed"
+  | "badge-highSpender";
 export type DirectorySort = "lastVisit" | "name" | "visits" | "spend";
 
 export const LAPSED_DAYS = 90;
@@ -397,7 +431,8 @@ export const NEW_DAYS = 30;
 // Does a client match a filter? The directory asks Firestore for the filter; the
 // search results (which come from a name query) are filtered with this instead.
 export const matchesFilter = (
-  c: Pick<Client, "lastVisit" | "createdAt" | "blocked" | "hasUpcoming" | "hasNoShows" | "totalVisits">,
+  c: Pick<Client, "lastVisit" | "createdAt" | "blocked" | "hasUpcoming" | "hasNoShows" | "totalVisits"> &
+    Partial<Pick<Client, "categories">>,
   filter: DirectoryFilter,
   today: string,
   lapsedDays = LAPSED_DAYS,
@@ -415,5 +450,11 @@ export const matchesFilter = (
       return c.hasUpcoming;
     case "noshows":
       return c.hasNoShows;
+    case "badge-loyal":
+      return !!c.categories?.includes("loyal");
+    case "badge-lapsed":
+      return !!c.categories?.includes("lapsed");
+    case "badge-highSpender":
+      return !!c.categories?.includes("highSpender");
   }
 };

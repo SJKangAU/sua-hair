@@ -26,6 +26,9 @@ interface BookingContextValue {
   updatePhases: (id: string, phases: Phase[]) => Promise<void>;
   // Saves the booking's free-text notes
   updateNotes: (id: string, notes: string) => Promise<void>;
+  // The staff-only note (copied into the client's history) and the heart
+  updateStaffNote: (id: string, text: string, author: { uid: string; name: string }) => Promise<void>;
+  setRequestedStylist: (id: string, requested: boolean) => Promise<void>;
   // Moves a booking to a new date / time / stylist. Runs the same conflict
   // check as walk-in creation (rejects with BookingConflictError naming the
   // clashing booking), keeps slotBlocks in step and appends a history entry.

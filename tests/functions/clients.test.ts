@@ -84,7 +84,7 @@ describe("a booking request creates and updates the client in the same transacti
     expect((await bookingOf(r.bookingId)).clientId).toBe(PHONE);
     // the card holds no spend, email or blocked reason
     expect(Object.keys((await card(PHONE))!).sort()).toEqual(
-      ["blocked", "id", "name", "nameLower", "phone", "searchTokens", "stylistIds", "tags"],
+      ["blocked", "categories", "id", "name", "nameLower", "phone", "searchTokens", "stylistIds", "tags"],
     );
   });
 

@@ -39,6 +39,7 @@ import {
   getCurrentMinutes,
   minutesToTimeString,
 } from "../../../lib/scheduling";
+import BookingMarks from "../BookingMarks";
 import type { Booking } from "../../../types";
 
 export interface RestBand {
@@ -418,6 +419,7 @@ const TimelineBlock = ({
             }}
           >
             {booking.customerName}
+            <BookingMarks booking={booking} compact />
           </p>
         </div>
 

@@ -8,6 +8,7 @@
 // Every status change goes through useBookingActions, so toasts, Undo and the
 // restore checks match the rest of the admin.
 
+import BookingMarks from "../BookingMarks";
 import { useMemo, useState } from "react";
 import { Check, Plus, Scissors, X, CircleCheck } from "lucide-react";
 import Badge from "../../ui/Badge";
@@ -176,6 +177,7 @@ const MobileAgenda = ({ selectedDate, onOpenBooking, onBook }: Props) => {
             }}
           >
             {isBreak ? b.blockReason || b.serviceName || "Blocked time" : b.customerName}
+            {!isBreak && <BookingMarks booking={b} />}
           </span>
           <span
             style={{
