@@ -242,6 +242,7 @@ export const addNote = async (
   clientId: string,
   text: string,
   author: Actor,
+  alert = false,
 ): Promise<void> => {
   const clean = text.trim();
   if (!clean) throw new Error("Write something first.");
@@ -252,11 +253,27 @@ export const addNote = async (
     authorName: author.name.slice(0, 100),
     createdAt: new Date().toISOString(),
     pinned: false,
+    ...(alert ? { alert: true } : {}),
   });
 };
 
 export const setNotePinned = (db: Firestore, clientId: string, noteId: string, pinned: boolean) =>
   updateDoc(doc(db, "clients", clientId, "notes", noteId), { pinned });
 
+// Marks a note as an alert (shown wherever the client appears) or clears it
+export const setNoteAlert = (db: Firestore, clientId: string, noteId: string, alert: boolean) =>
+  updateDoc(doc(db, "clients", clientId, "notes", noteId), { alert });
+
+// The author (or the owner) rewrites a note's text; the edit is stamped
+export const editNoteText = async (db: Firestore, clientId: string, noteId: string, text: string): Promise<void> => {
+  const clean = text.trim();
+  if (!clean) throw new Error("A note can't be empty. Delete it instead.");
+  if (clean.length > MAX_NOTE_LENGTH) throw new Error(`A note can be up to ${MAX_NOTE_LENGTH} characters.`);
+  await updateDoc(doc(db, "clients", clientId, "notes", noteId), { text: clean, editedAt: new Date().toISOString() });
+};
+
 export const deleteNote = (db: Firestore, clientId: string, noteId: string) =>
   deleteDoc(doc(db, "clients", clientId, "notes", noteId));
+
+// The reminder shown wherever a note is written (clients may ask to see what is held about them)
+export const NOTES_HINT = "Keep notes factual and professional. Clients can ask to see what is held about them.";

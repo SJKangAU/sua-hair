@@ -6,6 +6,7 @@
 // Owner-review flag: a booking can be marked (with an optional reason) for
 // follow-up — visually distinct border/tint plus a small flag chip.
 
+import BookingMarks from "../BookingMarks";
 import { useState } from "react";
 import { Flag, Phone, StickyNote } from "lucide-react";
 import Badge from "../../ui/Badge";
@@ -136,6 +137,7 @@ const BookingCard = ({
         <div>
           <p style={{ fontWeight: 600, fontSize: "0.9rem", margin: 0 }}>
             {booking.customerName}
+            <BookingMarks booking={booking} />
           </p>
           {booking.customerPhone && (
             <p style={{ color: "var(--ink-muted)", fontSize: "0.78rem", margin: 0 }}>

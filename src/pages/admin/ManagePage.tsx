@@ -13,6 +13,7 @@ import StylistHoursEditor from "../../components/admin/manage/StylistHoursEditor
 import OwnerNotificationsEditor from "../../components/admin/manage/OwnerNotificationsEditor";
 import TeamAccess from "../../components/admin/manage/TeamAccess";
 import TimeOffPolicySettings from "../../components/admin/manage/TimeOffPolicySettings";
+import ClientCategorySettings from "../../components/admin/manage/ClientCategorySettings";
 import PolicySettings from "../../components/admin/manage/PolicySettings";
 import HairOptionsEditor from "../../components/admin/manage/HairOptionsEditor";
 import EmailSettings from "../../components/admin/manage/EmailSettings";
@@ -92,6 +93,7 @@ const SECTIONS: Section[] = [
       <>
         <TimeOffPolicySettings {...cb} />
         <PolicySettings {...cb} />
+        <ClientCategorySettings {...cb} />
       </>
     ),
   },

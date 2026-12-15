@@ -2,14 +2,14 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "-c",
       "e2e/playwright.config.ts",
       "e2e/23-colour-consultation.spec.ts"
     ],
-    "configFile": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e\\playwright.config.ts",
-    "rootDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/e2e",
+    "configFile": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e\\playwright.config.ts",
+    "rootDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair-batch2/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -25,7 +25,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/test-results",
+        "outputDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair-batch2/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -33,7 +33,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair/e2e",
+        "testDir": "C:/Users/Jason/Desktop/Coding/projects/sua-hair-batch2/e2e",
         "testIgnore": [],
         "testMatch": [
           "/.*\\.spec\\.ts/"
@@ -45,15 +45,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\test-results",
+        "outputDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e",
-        "snapshotDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair\\e2e",
+        "testDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e",
+        "snapshotDir": "C:\\Users\\Jason\\Desktop\\Coding\\projects\\sua-hair-batch2\\e2e",
         "testIgnore": [],
         "testMatch": {},
         "timeout": 90000,
@@ -282,7 +282,7 @@
     "duration": 27114.34,
     "expected": 3,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

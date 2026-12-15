@@ -96,6 +96,19 @@ service cloud.firestore {
         && d.autoMaxHours >= 1 && d.autoMaxHours <= 12;
     }
 
+    // The thresholds behind the Loyal / Lapsed / High spender badges (DEC-083). The bounds match
+    // CATEGORY_LIMITS in src/lib/clientCategories.ts.
+    function validClientCategories(d) {
+      return d.keys().hasOnly(['loyalVisits', 'loyalMonths', 'lapsedDays', 'lapsedMinVisits',
+                               'highSpendAmount', 'highSpendMonths'])
+        && d.loyalVisits is int && d.loyalVisits >= 1 && d.loyalVisits <= 100
+        && d.loyalMonths is int && d.loyalMonths >= 1 && d.loyalMonths <= 60
+        && d.lapsedDays is int && d.lapsedDays >= 7 && d.lapsedDays <= 1825
+        && d.lapsedMinVisits is int && d.lapsedMinVisits >= 1 && d.lapsedMinVisits <= 100
+        && d.highSpendAmount is number && d.highSpendAmount >= 1 && d.highSpendAmount <= 1000000
+        && d.highSpendMonths is int && d.highSpendMonths >= 1 && d.highSpendMonths <= 60;
+    }
+
     function smsTemplatesOk(t) {
       return (!('received' in t) || (t.received is string && t.received.size() > 0 && t.received.size() <= 320))
         && (!('confirmed' in t) || (t.confirmed is string && t.confirmed.size() > 0 && t.confirmed.size() <= 320))
@@ -226,7 +239,14 @@ service cloud.firestore {
         let changed = request.resource.data.diff(resource.data).affectedKeys();
         return ownStylist(resource.data.stylistId)
           && changed.hasOnly(['status', 'arrivedAt', 'history', 'flagged',
-                              'flagReason', 'notes', 'restoreStatus'])
+                              'flagReason', 'notes', 'staffNote', 'staffNoteBy', 'staffNoteByUid',
+                              'staffNoteAt', 'restoreStatus'])
+          // an appointment note is signed with the writer's own uid and a fresh time whenever its
+          // text changes (so a stylist cannot reword someone else's note under their name); a note
+          // can also be cleared
+          && (!changed.hasAny(['staffNote', 'staffNoteBy', 'staffNoteByUid', 'staffNoteAt'])
+              || !('staffNote' in request.resource.data)
+              || (request.resource.data.staffNoteByUid == request.auth.uid && changed.hasAny(['staffNoteAt'])))
           && (!changed.hasAny(['status'])
               || (resource.data.status in ['confirmed', 'arrived', 'in_service']
                   && isStylistStatus(request.resource.data.status)));
@@ -314,6 +334,7 @@ service cloud.firestore {
         || (docId == 'sms' && validSmsSettings(request.resource.data))
         || (docId == 'email' && validEmailSettings(request.resource.data))
         || (docId == 'timeOff' && validTimeOffPolicy(request.resource.data))
+        || (docId == 'clientCategories' && validClientCategories(request.resource.data))
       )) || (hasCap('msg') && (
         (docId == 'sms' && validSmsSettings(request.resource.data))
         || (docId == 'email' && validEmailSettings(request.resource.data))
@@ -428,8 +449,8 @@ service cloud.firestore {
     // spend, no email, no reason. Their own bookings with the client are read from
     // `bookings` (the booking rules already limit them to their own).
     //
-    // Notes are append-only: created with the author's own uid, never rewritten
-    // except to pin or unpin; the owner deletes any, a stylist only their own.
+    // Notes carry who wrote them and when: created with the author's own uid; the author edits or
+    // deletes their own and the owner moderates any (DEC-084).
     // The audit trail is owner-only and write-once.
     function cardAllowsMe(clientId) {
       return viewableCard(get(/databases/$(database)/documents/clientCards/$(clientId)).data.stylistIds);
@@ -452,13 +473,31 @@ service cloud.firestore {
             : r.product.size() > 0 && r.result in ['clear', 'reaction']);
     }
 
+    // A note a person writes. `alert` marks it as one staff must acknowledge wherever the client
+    // appears (DEC-084). The server-written appointment notes (id 'booking-...', with a bookingId)
+    // are not created from the browser.
     function validNote(n) {
-      return n.keys().hasOnly(['text', 'authorUid', 'authorName', 'createdAt', 'pinned'])
+      return n.keys().hasOnly(['text', 'authorUid', 'authorName', 'createdAt', 'pinned', 'alert'])
         && n.text is string && n.text.size() > 0 && n.text.size() <= 2000
         && n.authorUid == request.auth.uid
         && n.authorName is string && n.authorName.size() <= 100
         && n.createdAt is string
-        && n.pinned is bool;
+        && n.pinned is bool
+        && (!('alert' in n) || n.alert is bool);
+    }
+
+    // What a note's author (or the owner, moderating) may change: pin it, mark or clear the alert,
+    // or edit the text (stamped with editedAt). The author, the date and a booking link never change,
+    // and an appointment note's text is edited on the booking, not here.
+    function noteEditOk(old, n) {
+      let changed = n.diff(old).affectedKeys();
+      return changed.hasOnly(['pinned', 'alert', 'text', 'editedAt'])
+        && (!changed.hasAny(['pinned']) || n.pinned is bool)
+        && (!changed.hasAny(['alert']) || n.alert is bool)
+        && (!changed.hasAny(['text', 'editedAt'])
+            || (!('bookingId' in old)
+                && n.text is string && n.text.size() > 0 && n.text.size() <= 2000
+                && n.editedAt is string));
     }
 
     match /clients/{clientId} {
@@ -467,10 +506,12 @@ service cloud.firestore {
       match /notes/{noteId} {
         allow read: if isOwner() || cardAllowsMe(clientId);
         allow create: if (isOwner() || cardAllowsMe(clientId)) && validNote(request.resource.data);
-        // pin / unpin only - the text and the author never change
+        // the author edits their own note and the owner moderates any; the author and date never change
         allow update: if (isOwner() || (isStylist() && resource.data.authorUid == request.auth.uid))
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned']);
-        allow delete: if isOwner() || (isStylist() && resource.data.authorUid == request.auth.uid);
+          && noteEditOk(resource.data, request.resource.data);
+        // an appointment note is removed by clearing it on the booking (or by the owner)
+        allow delete: if isOwner()
+          || (isStylist() && resource.data.authorUid == request.auth.uid && !('bookingId' in resource.data));
       }
 
       // Colour formulas and patch tests: whoever may open the client reads them; the owner and

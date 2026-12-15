@@ -40,6 +40,7 @@ import {
   getCurrentMinutes,
   minutesToTimeString,
 } from "../../../lib/scheduling";
+import BookingMarks from "../BookingMarks";
 import type { Booking } from "../../../types";
 import { hairOneLine } from "../../../lib/hairProfile";
 import { stylistRequestOf } from "../../../lib/stylistRequest";
@@ -441,6 +442,7 @@ const TimelineBlock = ({
             }}
           >
             {booking.customerName}
+            <BookingMarks booking={booking} compact />
           </p>
         </div>
 

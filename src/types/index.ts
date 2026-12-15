@@ -194,6 +194,16 @@ export interface Booking {
   date: string;
   time: string;
   notes?: string;
+  // The client asked for THIS stylist (shown as a heart): the booking should not be moved to
+  // another stylist or time without asking them (DEC-085). Set by the booking command when the
+  // customer chooses a named stylist, and by staff when a client asks for one by name.
+  requestedStylist?: boolean;
+  // A staff-only note on the appointment, copied into the client's history as one entry linked to
+  // this booking (DEC-084). Separate from `notes`, which the customer writes.
+  staffNote?: string;
+  staffNoteBy?: string; // the writer's display name
+  staffNoteByUid?: string;
+  staffNoteAt?: string; // ISO time of the last change
   status: BookingStatus;
   // ISO timestamp recorded when the booking was marked arrived — shown as an
   // arrival-time pill on the timeline. Cleared if the booking is moved back
@@ -370,6 +380,9 @@ export interface ClientSummary {
   totalSpend: number; // dollars, from visits only; never breaks or training
   firstVisit: string; // YYYY-MM-DD, "" when none
   lastVisit: string; // YYYY-MM-DD, "" when none
+  // The same two dates under the names the client record is specified with (DEC-083)
+  firstVisitAt?: string;
+  lastVisitAt?: string;
   hasUpcoming: boolean;
   nextBookingDate: string; // "" when none
   nextBookingTime: string;
@@ -416,6 +429,17 @@ export interface Client extends ClientSummary {
   createdAt: string;
   updatedAt: string;
   anonymised?: boolean;
+  // Loyal / Lapsed / High spender, worked out by the functions from the visits and the owner's
+  // thresholds (src/lib/clientCategories.ts). A client can have several.
+  categories?: ("loyal" | "lapsed" | "highSpender")[];
+  // Notes marked as an alert are copied here (and to the card) so staff see them wherever the client appears
+  alerts?: ClientAlert[];
+}
+
+// A note marked as an alert: staff-only, shown as a badge and acknowledged in a popup
+export interface ClientAlert {
+  noteId: string;
+  text: string;
 }
 
 // What a stylist may read about a client of theirs: no spend, no blocked reason
@@ -430,6 +454,10 @@ export interface ClientCard {
   tags: string[];
   allergies?: string; // safety information: a stylist must see it
   pronouns?: string;
+  // Loyal and Lapsed only: High spender would tell a stylist what the client spends
+  categories?: ("loyal" | "lapsed")[];
+  alerts?: ClientAlert[];
+  hasAlert?: boolean; // true only while there is at least one alert
 }
 
 // clients/{id}/notes/{noteId}: append-only, so staff can see who wrote what
@@ -440,6 +468,13 @@ export interface ClientNote {
   authorName: string;
   createdAt: string;
   pinned: boolean;
+  // Marked as an alert: shown wherever the client appears, acknowledged in a popup (DEC-084)
+  alert?: boolean;
+  editedAt?: string;
+  // An appointment note copied here by the server (id "booking-<bookingId>"): edited on the booking, not here
+  bookingId?: string;
+  bookingDate?: string;
+  serviceName?: string;
 }
 
 export type ClientAuditAction =

@@ -92,6 +92,8 @@ export interface BookingRequestInput {
   marketingConsent?: true;
   /** the client chose hair photos, sent once the request is accepted */
   withPhotos?: true;
+  /** With a named stylist: "this stylist only, call me first" (the booking gets a heart, DEC-085) */
+  stylistOnly?: true;
   /** the colour consultation answers, required when a chosen service asks for them */
   consultation?: Consultation;
   /** the "Your hair" picks, required when a chosen service asks for them */

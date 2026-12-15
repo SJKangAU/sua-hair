@@ -27,6 +27,8 @@ import ClientFigures from "./ClientFigures";
 import ClientHistory from "./ClientHistory";
 import ClientNotesPreview from "./ClientNotesPreview";
 import ClientNotes from "./ClientNotes";
+import ClientBadges from "../ClientBadges";
+import AlertAckDialog from "../AlertAckDialog";
 import ClientRecords from "./ClientRecords";
 import ClientHousekeeping from "./ClientHousekeeping";
 
@@ -63,6 +65,8 @@ const ClientView = ({ clientId, role, stylistId, access, canEditRecords = false,
   const notes = useClientNotes(clientId);
   const today = businessToday();
   const [showAudit, setShowAudit] = useState(false);
+  // the alert popup is shown once each time this client is opened, and must be acknowledged
+  const [alertAcked, setAlertAcked] = useState(false);
 
   const user = auth.currentUser;
   const actor: Actor = { uid: user?.uid ?? "", name: user?.displayName || user?.email || "Staff" };
@@ -156,6 +160,7 @@ const ClientView = ({ clientId, role, stylistId, access, canEditRecords = false,
                   <MailX size={11} aria-hidden="true" /> Unsubscribed
                 </span>
               )}
+              <ClientBadges categories={client.categories} alertCount={client.alerts?.length ?? 0} />
               {client.tags.map((t) => (
                 <span key={t} style={{ ...pill, borderColor: "var(--border-strong)", fontWeight: 500 }}>
                   {t}
@@ -185,6 +190,22 @@ const ClientView = ({ clientId, role, stylistId, access, canEditRecords = false,
           </button>
         )}
       </header>
+
+      {(client.alerts?.length ?? 0) > 0 && (
+        <div role="note" data-testid="alert-banner" style={{ border: "3px solid var(--ink)", borderRadius: 12, padding: "0.85rem 1rem", background: "var(--surface)" }}>
+          <p style={{ margin: 0, fontSize: "var(--text-2xs)", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+            Alert (staff only)
+          </p>
+          {client.alerts!.map((a) => (
+            <p key={a.noteId} style={{ margin: "0.25rem 0 0", fontSize: "var(--text-sm)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {a.text}
+            </p>
+          ))}
+        </div>
+      )}
+      {(client.alerts?.length ?? 0) > 0 && !alertAcked && (
+        <AlertAckDialog clientName={client.name} alerts={client.alerts!} onAcknowledge={() => setAlertAcked(true)} />
+      )}
 
       {/* Safety first: allergies and sensitivities, for the owner and every stylist who opens the client */}
       {client.allergies && (

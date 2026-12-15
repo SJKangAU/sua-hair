@@ -24,6 +24,7 @@ import {
   type DirectoryFilter,
   type DirectorySort,
 } from "../../../lib/clients";
+import ClientBadges from "../ClientBadges";
 import type { Client, ClientCard } from "../../../types";
 
 interface Props {
@@ -45,6 +46,13 @@ const FILTERS: { id: DirectoryFilter; label: string }[] = [
   { id: "upcoming", label: "Has a booking" },
   { id: "noshows", label: "Has no-shows" },
   { id: "blocked", label: "Blocked" },
+];
+
+// The three badges (DEC-083), the owner's filters by them
+const BADGE_FILTERS: { id: DirectoryFilter; label: string }[] = [
+  { id: "badge-loyal", label: "Loyal" },
+  { id: "badge-lapsed", label: "Lapsed badge" },
+  { id: "badge-highSpender", label: "High spender" },
 ];
 
 const SORTS: { id: DirectorySort; label: string }[] = [
@@ -209,7 +217,7 @@ const ClientDirectory = ({ role, stylistId, access, stylistNames, onOpen, initia
       {owner && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
           <div role="group" aria-label="Filter clients" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-            {FILTERS.map((f) => (
+            {[...FILTERS, ...BADGE_FILTERS].map((f) => (
               <button
                 key={f.id}
                 type="button"
@@ -351,7 +359,8 @@ const ClientDirectory = ({ role, stylistId, access, stylistNames, onOpen, initia
                           </span>
                         )}
                         {owner && isFull(c) && matchesFilter(c, "new", today) && <span style={softBadge}>New</span>}
-                        {owner && isFull(c) && matchesFilter(c, "lapsed", today) && <span style={softBadge}>Lapsed</span>}
+                        {owner && isFull(c) && matchesFilter(c, "lapsed", today) && !c.categories?.includes("lapsed") && <span style={softBadge}>Lapsed</span>}
+                        <ClientBadges categories={c.categories} alertCount={c.alerts?.length ?? 0} />
                         {owner && isFull(c) && (() => {
                           const due = retouchDue(c, services, today);
                           return due && due.state !== "later" ? (

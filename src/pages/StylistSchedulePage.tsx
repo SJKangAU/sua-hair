@@ -3,6 +3,7 @@
 // Shows only the logged-in stylist's bookings for the selected date.
 // Includes the NotificationBell scoped to this stylist's recipientId.
 
+import BookingMarks from "../components/admin/BookingMarks";
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { Link, useNavigate } from "react-router-dom";
@@ -282,6 +283,7 @@ const ScheduleInner = () => {
                 <div>
                   <div style={{ fontWeight: 500, fontSize: "0.95rem" }}>
                     {b.customerName}
+                    <BookingMarks booking={b} />
                   </div>
                   <div
                     style={{

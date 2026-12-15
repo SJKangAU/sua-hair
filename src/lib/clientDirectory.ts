@@ -129,6 +129,13 @@ const ownerListPlan = (q: DirectoryQuery): Plan => {
       return { key: "list", constraints: [where("hasUpcoming", "==", true), orderBy("lastVisit", "desc")] };
     case "noshows":
       return { key: "list", constraints: [where("hasNoShows", "==", true), orderBy("lastVisit", "desc")] };
+    case "badge-loyal":
+    case "badge-lapsed":
+    case "badge-highSpender":
+      return {
+        key: "list",
+        constraints: [where("categories", "array-contains", q.filter.slice("badge-".length)), orderBy("lastVisit", "desc")],
+      };
     case "all":
     default:
       switch (q.sort) {

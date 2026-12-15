@@ -79,6 +79,12 @@ export const bookingConverter: FirestoreDataConverter<Booking> = {
       // the salon rings before confirming: approval waits, and the owner is asked before skipping it
       callStatus: d.callStatus,
       photos: Array.isArray(d.photos) ? d.photos : undefined,
+      // the heart (the client asked for this stylist) and the staff-only note on the appointment (DEC-084, DEC-085)
+      requestedStylist: d.requestedStylist === true ? true : undefined,
+      staffNote: typeof d.staffNote === "string" && d.staffNote ? d.staffNote : undefined,
+      staffNoteBy: typeof d.staffNoteBy === "string" ? d.staffNoteBy : undefined,
+      staffNoteByUid: typeof d.staffNoteByUid === "string" ? d.staffNoteByUid : undefined,
+      staffNoteAt: typeof d.staffNoteAt === "string" ? d.staffNoteAt : undefined,
       createdAt: d.createdAt ?? "",
     };
   },

@@ -21,6 +21,7 @@
 // Clicking a booking opens the quick-action popover; its "View details" opens
 // the booking drawer.
 
+import { HEART_DRAG_MESSAGE } from "../../../lib/requestedStylist";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarOff, Eye, EyeOff, Info } from "lucide-react";
 import { useSalonData } from "../../../context/SalonDataContext";
@@ -198,6 +199,11 @@ const Timeline = ({ onBlockClick, onCreateRange, selectedDate }: Props) => {
       time: booking.time,
       stylistId: booking.stylistId,
     };
+    // a client who asked for this stylist is not dragged around (DEC-085)
+    if (booking.requestedStylist) {
+      addToast(HEART_DRAG_MESSAGE, "error");
+      return;
+    }
     // The client asked for this stylist by name: warn, and let staff go ahead on purpose
     const warning = reassignWarning(
       booking,

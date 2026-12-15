@@ -270,6 +270,18 @@ No rule or index changed: `salonSettings/hairOptions` keeps its owner-write, pub
 4. **Check as the owner:** book a colour service and a perm from your phone, confirm the right questions appear, then open Manage, Hair options, Preview as customer.
 5. *Rollback:* redeploy the previous functions and app. Bookings keep their answers; `hairPicks` is simply ignored.
 
+## Client badges, notes, alerts, the heart and the client finder (FR-041): what to add
+
+Nothing here has been deployed. **Rules, indexes and functions all changed**, so the usual order matters (functions and indexes, then the app, rules last), and one step is new.
+
+1. **Indexes first, and wait for them to finish building** (`npx firebase deploy --only firestore:indexes --project sua-hair-ae353`). Two are new: `clients` (`categories` array-contains + `lastVisit`) for the badge filters, and `clientCards` (`stylistIds` array-contains + `hasAlert`) for the alert badges a stylist sees on their day. Until they are built the badge filters and a stylist's alert badges fail quietly (the schedule still works; no alert badge shows).
+2. **Functions** (`recomputeClients`, `onBookingWritten`, the new `onClientNoteWritten`, `settleClientSummaries` now with a 9-minute limit). The nightly job now recomputes **every client with a visit** (a few at a time), because badges change with the date alone.
+3. **App**, then **rules last.** The rules let an author edit their own notes, allow the new `alert` flag, allow a stylist to write `staffNote` on their own booking only when they sign it, and add `privateSettings/clientCategories` for the owner. Deploying the rules before the app is harmless; the app before the rules means the new note buttons are refused.
+4. **Build the badges once:** Manage > Import > **Recalculate every client's figures**. Imported Fresha clients and everyone else get their badges, alerts and `lastVisitAt` from that (the nightly run would do it too); until then the badges are empty and nothing breaks. Saving new numbers in Manage > Policies > Client badges does the same recalculation.
+5. **Confirm the numbers with the owner:** Loyal 5 visits in 12 months; Lapsed more than 120 days with at least 2 visits; High spender $1000 in 12 months. They are only defaults.
+6. **Check as the owner:** add an alert note to a test client, then book them (the popup, then the badge on their booking); search a number as `+61 4...` in New booking and add the client; write a booking note and see it in the client's notes. **Check as a stylist:** an alert on their own client shows; High spender and the birthday do not.
+7. *Rollback:* redeploy the previous app and functions. Notes with an alert, `staffNote` and `requestedStylist` stay on the records and are ignored; the rules can stay as they are.
+
 ## Everything else to know
 
 - The 24-hour hold is `SALON_CONFIG.pendingHoldHours` in `src/lib/config.ts` (and `maxPendingPerPhone: 2`). The release job runs every 15 minutes, so a request is released between 24:00 and 24:15 after it was made.

@@ -136,6 +136,8 @@ const BookingForm = () => {
   const [consent, setConsent] = useState(false);
   // Optional, separate, never pre-ticked: offers and reminders to come back (FR-030)
   const [marketing, setMarketing] = useState(false);
+  // With a named stylist: "only them, call me first" (the booking gets a heart). Flexible unless chosen.
+  const [stylistOnly, setStylistOnly] = useState(false);
   // Colour: the consultation questionnaire (only used when a chosen service asks for it)
   const [consultation, setConsultation] = useState<ConsultationDraft>(EMPTY_DRAFT);
   // "Your hair": current and desired hair picks (only used when a chosen service asks for them)
@@ -300,6 +302,7 @@ const BookingForm = () => {
         ...(notes.trim() ? { notes: notes.trim() } : {}),
         consent: true,
         ...(marketing ? { marketingConsent: true as const } : {}),
+        ...(stylistId !== "any" && stylistOnly ? { stylistOnly: true as const } : {}),
         ...(consultationNeeded && consultationChecked.ok ? { consultation: consultationChecked.value } : {}),
         ...(asksHair ? { hair } : {}),
         ...(photosOffered && photos.length > 0 ? { withPhotos: true as const } : {}),
@@ -463,6 +466,9 @@ const BookingForm = () => {
               notes={notes}
               consent={consent}
               marketing={marketing}
+              stylistChosen={stylistId !== "any"}
+              stylistOnly={stylistOnly}
+              onStylistOnlyChange={setStylistOnly}
               errors={errors}
               needsConsultation={consultationNeeded}
               consultation={consultation}

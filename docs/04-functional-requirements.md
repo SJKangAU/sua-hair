@@ -850,3 +850,23 @@ A stylist signs in (separate login page) and sees a **read-only** schedule of th
 - [x] Phase A (DEC-073 to DEC-075): exclusive answers, call flags per kind of service, questions shown per kind of service, shared option lists, help lines, "not sure, help me decide", the new seeded questions (last colour or bleach, salon or home colour, other treatments, current texture), "add the new suggested questions" for a saved set, Manage with collapsing sections, a call summary, large switches, drag to reorder, undo, a delete that counts past bookings, preview as a customer and one picture style per question, and a one-line hair summary with a "Call advised" badge on booking cards and the timeline (`tests/unit/hairProfile.test.ts`, `tests/unit/hairEdit.test.ts`, `tests/functions/createBookingRequest.test.ts`, `e2e/26-your-hair.spec.ts` TC-170 to TC-180)
 - [ ] **Open for the owner (Phase A):** whether "Permed or straightened" and "last colour under 3 months" should call for a phone call, and for which services; sensitivities (allergies, scalp) are not asked yet; "one question per screen" was not built.
 - [ ] **Not built (later phases):** customers' own hair photos and Storage rules for them, the call request (day and window), the "Calls to make" list, the approval block until the call is done, the disclosure popup. **Not verified:** a real Storage bucket (needs enabling in the Firebase console), Safari / phones, the booking summary sheet showing service pictures.
+
+## FR-041 — Client badges, notes, alerts, the heart and finding a client
+
+**Description:** (DEC-083 to DEC-086)
+
+- **Client record.** Birthday (day and month, year optional, owner-only; kept, exported and anonymised as before), `firstVisitAt` / `lastVisitAt`, and three badges: **Loyal**, **Lapsed**, **High spender**. Numbers are editable in Manage > Policies > Client badges. Badges show in the client directory (with filters) and on the client page; a stylist sees Loyal and Lapsed on their own clients, never High spender.
+- **Notes.** Timestamped and attributed; the author edits or deletes their own, the owner moderates; newest first (pinned first). A reminder says to keep them factual and professional.
+- **Appointment note.** A staff-only note on a booking (drawer, or the booking form) is copied into the client's notes with the visit's date and service, edited in place, removed when cleared.
+- **Alerts.** A note marked Alert shows a badge on the client page, timeline, bookings list, Today agenda, the booking drawer and the booking form, and a popup that must be acknowledged when the client is chosen or the booking is opened. Staff only.
+- **The heart.** A booking the client asked a particular stylist for shows a heart, cannot be dragged, and rescheduling it needs a confirmation. Online, a customer who names a stylist is asked what should happen if they can't make it (flexible by default, or "[Name] only - call me first"); only the second gives the heart.
+- **Finding a client.** In the booking form, search by mobile number (04 or +61, from 4 digits) or name, see details and history, then add them; no match creates a client when the booking is saved; never two clients for one number.
+
+**Acceptance criteria:**
+
+- [x] Thresholds, boundaries, windows, ties and phone normalisation (`tests/unit/clientCategories.test.ts`, `tests/unit/requestedStylist.test.ts`)
+- [x] Rules: every new field denied to the public, stylists limited to their own clients, owner as specified (`tests/firestore/clientsRules.test.ts`)
+- [x] Functions: badges and dates on commands, the trigger and the nightly settle; alerts; the appointment note copy; the heart (`tests/functions/clientBadgesNotes.test.ts`)
+- [x] Browser: notes, alert popup, finder, no duplicates, heart, thresholds, stylist view (`e2e/26-clients-notes-alerts.spec.ts`, TC-188 to TC-197)
+- [ ] The three new Firestore indexes (`clients`: categories + lastVisit; `clientCards`: stylistIds + hasAlert) are in `firestore.indexes.json` but **not deployed**; the emulator does not check indexes
+- [ ] Imported Fresha clients get badges only after the next recompute or nightly run; **not tested against real imported data**
