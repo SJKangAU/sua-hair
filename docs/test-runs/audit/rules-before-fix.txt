@@ -1,0 +1,296 @@
+
+> sua-hair@0.0.0 test:audit:rules
+> firebase emulators:exec --project sua-hair-rules-test --only firestore "vitest run tests/firestore/audit.test.ts"
+
+i  emulators: Starting emulators: firestore
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run tests/firestore/audit.test.ts
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+ ❯ tests/firestore/audit.test.ts (20 tests | 19 failed) 3359ms
+     × cannot read bookings (customer names, phones, notes) 661ms
+     × cannot read customer records 142ms
+     × cannot change a service price 84ms
+     × cannot cancel or delete a booking 110ms
+     × cannot read another stylist's bookings (the UI only queries their own) 67ms
+     × cannot list every booking (this is the Analytics / finance query) 115ms
+     × cannot change prices, services or opening hours (owner-only screens) 63ms
+     × cannot delete a booking or a stylist 61ms
+     × cannot read the customer visit records 79ms
+     × cannot read another recipient's notifications 79ms
+     × rejects a $0 price for a service that costs $100 106ms
+     × rejects a 15-minute duration for a 75-minute service 73ms
+     × rejects a total that is not active + rest 81ms
+     × rejects zero, negative or absurd durations and prices 76ms
+     × rejects fields a customer must never set (history, flags, arrival) 69ms
+     × rejects a booking for a stylist that does not exist 77ms
+     × an anonymous visitor cannot create a slotBlock that has no booking (it would block a stylist's slot with nothing behind it) 71ms
+     × a slotBlock must match its booking (same stylist, date, time, durations) 62ms
+     × a public booking cannot be created without its slotBlock (it would be invisible to availability and double-bookable) 65ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 an account with no role document is not staff > cannot read bookings (customer names, phones, notes)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:61:5
+     59|
+     60|   it("cannot read bookings (customer names, phones, notes)", async () …
+     61|     await assertFails(nobody().doc("bookings/bk-1").get());
+       |     ^
+     62|     await assertFails(nobody().collection("bookings").get());
+     63|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 an account with no role document is not staff > cannot read customer records
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:66:5
+     64|
+     65|   it("cannot read customer records", async () => {
+     66|     await assertFails(nobody().doc("customerLookups/0412345678").get()…
+       |     ^
+     67|   });
+     68|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 an account with no role document is not staff > cannot change a service price
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:70:5
+     68|
+     69|   it("cannot change a service price", async () => {
+     70|     await assertFails(nobody().doc("services/svc-1").update({ "price.s…
+       |     ^
+     71|   });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 an account with no role document is not staff > cannot cancel or delete a booking
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:74:5
+     72|
+     73|   it("cannot cancel or delete a booking", async () => {
+     74|     await assertFails(nobody().doc("bookings/bk-1").update({ status: "…
+       |     ^
+     75|     await assertFails(nobody().doc("bookings/bk-1").delete());
+     76|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 a stylist account is limited to what the stylist screen needs > cannot read another stylist's bookings (the UI only queries their own)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:84:5
+     82|   it("cannot read another stylist's bookings (the UI only queries thei…
+     83|     // bk-1 belongs to stylist-1; this account is stylist-2
+     84|     await assertFails(stylist().doc("bookings/bk-1").get());
+       |     ^
+     85|   });
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 a stylist account is limited to what the stylist screen needs > cannot list every booking (this is the Analytics / finance query)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:88:5
+     86|
+     87|   it("cannot list every booking (this is the Analytics / finance query…
+     88|     await assertFails(stylist().collection("bookings").get());
+       |     ^
+     89|   });
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 a stylist account is limited to what the stylist screen needs > cannot change prices, services or opening hours (owner-only screens)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:92:5
+     90|
+     91|   it("cannot change prices, services or opening hours (owner-only scre…
+     92|     await assertFails(stylist().doc("services/svc-1").update({ "price.…
+       |     ^
+     93|     await assertFails(stylist().doc("salonSettings/main").set({ dateOv…
+     94|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 a stylist account is limited to what the stylist screen needs > cannot delete a booking or a stylist
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:97:5
+     95|
+     96|   it("cannot delete a booking or a stylist", async () => {
+     97|     await assertFails(stylist().doc("bookings/bk-1").delete());
+       |     ^
+     98|     await assertFails(stylist().doc("stylists/stylist-1").delete());
+     99|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 a stylist account is limited to what the stylist screen needs > cannot read the customer visit records
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:102:5
+    100|
+    101|   it("cannot read the customer visit records", async () => {
+    102|     await assertFails(stylist().doc("customerLookups/0412345678").get(…
+       |     ^
+    103|   });
+    104|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #4 a stylist account is limited to what the stylist screen needs > cannot read another recipient's notifications
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:111:5
+    109|       });
+    110|     });
+    111|     await assertFails(stylist().doc("notifications/n1").get());
+       |     ^
+    112|   });
+    113| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #2 a public booking's price and duration are not trusted > rejects a $0 price for a service that costs $100
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:138:5
+    136|   it("rejects a $0 price for a service that costs $100", async () => {
+    137|     const b = forged({ servicePrice: 0 });
+    138|     await assertFails(publicBatch(b, validSlotBlock({ stylistId: "styl…
+       |     ^
+    139|   });
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #2 a public booking's price and duration are not trusted > rejects a 15-minute duration for a 75-minute service
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:144:5
+    142|     const b = forged({ activeTime: 15, restTime: 0, totalTime: 15 });
+    143|     const s = validSlotBlock({ stylistId: "stylist-1", activeTime: 15,…
+    144|     await assertFails(publicBatch(b, s));
+       |     ^
+    145|   });
+    146|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #2 a public booking's price and duration are not trusted > rejects a total that is not active + rest
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:149:5
+    147|   it("rejects a total that is not active + rest", async () => {
+    148|     const b = forged({ activeTime: 45, restTime: 30, totalTime: 5 });
+    149|     await assertFails(publicBatch(b, validSlotBlock({ stylistId: "styl…
+       |     ^
+    150|   });
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #2 a public booking's price and duration are not trusted > rejects zero, negative or absurd durations and prices
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:160:7
+    158|       { servicePrice: 1e9 },
+    159|     ]) {
+    160|       await assertFails(publicBatch(forged(over), validSlotBlock({ sty…
+       |       ^
+    161|     }
+    162|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #2 a public booking's price and duration are not trusted > rejects fields a customer must never set (history, flags, arrival)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:165:5
+    163|
+    164|   it("rejects fields a customer must never set (history, flags, arriva…
+    165|     await assertFails(
+       |     ^
+    166|       publicBatch(
+    167|         forged({ flagged: true, history: [{ at: "x", type: "status", l…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #2 a public booking's price and duration are not trusted > rejects a booking for a stylist that does not exist
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:174:5
+    172|
+    173|   it("rejects a booking for a stylist that does not exist", async () =…
+    174|     await assertFails(publicBatch(forged({ stylistId: "no-such-stylist…
+       |     ^
+    175|   });
+    176|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #1 a slotBlock and its booking cannot exist without each other > an anonymous visitor cannot create a slotBlock that has no booking (it would block a stylist's slot with nothing behind it)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:195:5
+    193|   it("an anonymous visitor cannot create a slotBlock that has no booki…
+    194|     const db = testEnv.unauthenticatedContext().firestore();
+    195|     await assertFails(
+       |     ^
+    196|       db.doc("slotBlocks/fake-1").set(
+    197|         validSlotBlock({ stylistId: "stylist-1", date: "2026-08-05", t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #1 a slotBlock and its booking cannot exist without each other > a slotBlock must match its booking (same stylist, date, time, durations)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:205:5
+    203|     const b = validPublicBooking({ stylistId: "stylist-1", activeTime:…
+    204|     const s = validSlotBlock({ stylistId: "stylist-1", activeTime: 5, …
+    205|     await assertFails(publicBatch(b, s));
+       |     ^
+    206|   });
+    207|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  tests/firestore/audit.test.ts > #1 a slotBlock and its booking cannot exist without each other > a public booking cannot be created without its slotBlock (it would be invisible to availability and double-bookable)
+Error: Expected request to fail, but it succeeded.
+ ❯ node_modules/@firebase/rules-unit-testing/src/util.ts:137:8
+ ❯ tests/firestore/audit.test.ts:210:5
+    208|   it("a public booking cannot be created without its slotBlock (it wou…
+    209|     const db = testEnv.unauthenticatedContext().firestore();
+    210|     await assertFails(db.doc("bookings/no-block").set(validPublicBooki…
+       |     ^
+    211|   });
+    212| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  19 failed | 1 passed (20)
+   Start at  20:26:51
+   Duration  3.90s (transform 45ms, setup 0ms, import 302ms, tests 3.36s, environment 0ms)
+
+!  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "vitest run tests/firestore/audit.test.ts" exited with code 1
