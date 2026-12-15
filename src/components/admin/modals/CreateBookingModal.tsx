@@ -26,6 +26,8 @@ import { clientIdFromPhone } from "../../../lib/clients";
 import { NOTES_HINT } from "../../../lib/clientActions";
 import { auth } from "../../../lib/firebase";
 import { useClientAlerts } from "../../../hooks/useClientAlerts";
+import { useAlertsFor } from "../../../context/AlertDirectoryContext";
+import useAppUser from "../../../hooks/useAppUser";
 import ClientFinder from "./ClientFinder";
 import AlertAckDialog from "../AlertAckDialog";
 import { AlertBadge } from "../ClientBadges";
@@ -323,7 +325,13 @@ const CreateBookingModal = ({
   // The client this booking is for: the one picked, else whoever the number belongs to. An alert on
   // them shows as a badge and as a popup that must be acknowledged, once per client.
   const bookingClientId = walkin.clientId || clientIdFromPhone(walkin.customerPhone);
-  const clientAlerts = useClientAlerts(bookingClientId);
+  // The owner listens to the client's card live. Anyone else reads the shared directory (their own clients' alerts):
+  // a live listener on a card the rules refuse can crash the Firestore SDK
+  const { appUser: signedIn } = useAppUser();
+  const ownerView = signedIn?.role === "owner";
+  const liveAlerts = useClientAlerts(ownerView ? bookingClientId : null);
+  const directoryAlerts = useAlertsFor(ownerView ? null : bookingClientId);
+  const clientAlerts = ownerView ? liveAlerts : directoryAlerts;
   const [ackedClient, setAckedClient] = useState("");
   const alertToAck = clientAlerts.length > 0 && !!bookingClientId && ackedClient !== bookingClientId;
 

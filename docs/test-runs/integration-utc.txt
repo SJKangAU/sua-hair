@@ -1,0 +1,291 @@
+TZ=UTC
+=== npm run build ===
+
+> sua-hair@0.0.0 build
+> tsc -b && vite build
+
+vite v8.0.2 building client environment for production...
+[2Ktransforming...✓ 2118 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                1.24 kB │ gzip:   0.58 kB
+dist/assets/index-BadBKukA.css                 7.62 kB │ gzip:   2.40 kB
+dist/assets/triangle-alert-CVhSCoPd.js         0.25 kB │ gzip:   0.21 kB
+dist/assets/ToastContext-B35P66Fu.js           0.42 kB │ gzip:   0.31 kB
+dist/assets/BookingMarks-D10Q8YQh.js           0.49 kB │ gzip:   0.34 kB
+dist/assets/chunk-B3K2TuZy.js                  0.55 kB │ gzip:   0.35 kB
+dist/assets/useClientAlerts-CJvCfyvN.js        1.30 kB │ gzip:   0.70 kB
+dist/assets/StylistMessagesPage-BHokYSao.js    1.45 kB │ gzip:   0.72 kB
+dist/assets/timelineLayout-C15FQYKi.js         1.71 kB │ gzip:   0.88 kB
+dist/assets/StylistTimeOffPage-BR8Shs6V.js     1.78 kB │ gzip:   0.87 kB
+dist/assets/StylistClientsPage-DwZmdevo.js     2.03 kB │ gzip:   1.00 kB
+dist/assets/AdminLoginPage-COjgLikm.js         2.55 kB │ gzip:   1.12 kB
+dist/assets/StylistLoginPage-C9E9NCPw.js       2.57 kB │ gzip:   1.13 kB
+dist/assets/ToastProvider-BuUvSow1.js          2.69 kB │ gzip:   1.29 kB
+dist/assets/useServices-_rhP_xNU.js            4.69 kB │ gzip:   1.90 kB
+dist/assets/StylistSchedulePage-C8ffE-Cf.js    6.23 kB │ gzip:   2.02 kB
+dist/assets/ClientBadges-Bs1RKoB8.js          13.25 kB │ gzip:   5.40 kB
+dist/assets/useClientData-jkjAza-J.js         14.43 kB │ gzip:   5.53 kB
+dist/assets/useAppUser-9PLORLW4.js            15.24 kB │ gzip:   6.38 kB
+dist/assets/TimeOffRequestForm-DzTs7PR-.js    16.52 kB │ gzip:   5.48 kB
+dist/assets/CallCentre-D4q4tBLo.js            17.71 kB │ gzip:   5.99 kB
+dist/assets/papaparse.min-DccSYuLo.js         18.66 kB │ gzip:   6.78 kB
+dist/assets/SmsSettings-DEgxw1TC.js           26.94 kB │ gzip:   7.98 kB
+dist/assets/CreateBookingModal-DI5Jvlzr.js    42.70 kB │ gzip:  13.24 kB
+dist/assets/AdminDashboardPage-BWOl54UL.js    51.57 kB │ gzip:  14.92 kB
+dist/assets/browser-Bb99-Juf.js               66.34 kB │ gzip:  18.73 kB
+dist/assets/WinBackModal-CnvAUjCR.js          69.69 kB │ gzip:  18.36 kB
+dist/assets/AdminRoutes-Bm0teNF_.js          316.12 kB │ gzip:  82.23 kB
+dist/assets/index-BTr9QrGl.js                331.79 kB │ gzip:  99.99 kB
+dist/assets/useAuth-CdeISpIp.js              575.70 kB │ gzip: 176.57 kB
+
+✓ built in 803ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+EXIT 0
+=== npm run lint ===
+
+> sua-hair@0.0.0 lint
+> eslint .
+
+
+C:\Users\Jason\Desktop\Coding\projects\sua-hair\src\hooks\useBookingAvailability.ts
+  231:6  warning  React Hook useEffect has a missing dependency: 'isAny'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 1 problem (0 errors, 1 warning)
+
+
+EXIT 0
+=== npm run test:unit ===
+
+> sua-hair@0.0.0 test:unit
+> vitest run tests/unit
+
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  56 passed (56)
+      Tests  906 passed (906)
+   Start at  07:19:44
+   Duration  18.69s (transform 877ms, setup 0ms, import 2.95s, tests 3.05s, environment 8ms)
+
+
+EXIT 0
+=== npm run test:rules ===
+
+> sua-hair@0.0.0 test:rules
+> firebase emulators:exec --project sua-hair-rules-test --only firestore "vitest run tests/firestore/rules.test.ts tests/firestore/roles.test.ts tests/firestore/clientsRules.test.ts tests/firestore/smsRules.test.ts tests/firestore/clientAccessRules.test.ts tests/firestore/permissionsRules.test.ts tests/firestore/bookingsCapRules.test.ts tests/firestore/callsRules.test.ts"
+
+i  emulators: Starting emulators: firestore
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run tests/firestore/rules.test.ts tests/firestore/roles.test.ts tests/firestore/clientsRules.test.ts tests/firestore/smsRules.test.ts tests/firestore/clientAccessRules.test.ts tests/firestore/permissionsRules.test.ts tests/firestore/bookingsCapRules.test.ts tests/firestore/callsRules.test.ts
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  8 passed (8)
+      Tests  194 passed (194)
+   Start at  07:20:20
+   Duration  34.23s (transform 289ms, setup 0ms, import 3.20s, tests 29.09s, environment 1ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+EXIT 0
+=== npm run test:security ===
+
+> sua-hair@0.0.0 test:security
+> firebase emulators:exec --project sua-hair-rules-test --only firestore "vitest run tests/firestore/security.test.ts"
+
+i  emulators: Starting emulators: firestore
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run tests/firestore/security.test.ts
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  07:21:01
+   Duration  5.65s (transform 60ms, setup 0ms, import 454ms, tests 4.94s, environment 0ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+EXIT 0
+=== npm run test:lockdown ===
+
+> sua-hair@0.0.0 test:lockdown
+> firebase emulators:exec --project demo-sua-lockdown --only firestore "node scripts/verify-lockdown.mjs"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-sua-lockdown", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node scripts/verify-lockdown.mjs
+Project: demo-sua-lockdown (emulator), anonymous visitor
+
+PASS  read stylists  (allowed)
+PASS  read services  (allowed)
+PASS  read salonSettings  (allowed)
+PASS  read slotBlocks  (allowed)
+PASS  read bookings  (denied)
+PASS  read customerLookups  (denied)
+PASS  read waitlist  (denied)
+PASS  read notifications  (denied)
+PASS  read users  (denied)
+PASS  create a booking  (denied)
+PASS  create a slotBlock  (denied)
+PASS  create a waitlist entry  (denied)
+PASS  create a notification  (denied)
+PASS  write a customerLookups record  (denied)
+PASS  write a service price  (denied)
+PASS  write salonSettings  (denied)
+
+All checks passed: the public site can read what it needs and nothing else.
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+[2026-12-15T07:21:18.062Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408641 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L226
+[2026-12-15T07:21:18.080Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408642 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L265, false for 'update' @ L268
+[2026-12-15T07:21:18.090Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408643 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L399
+[2026-12-15T07:21:18.100Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408644 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L384
+[2026-12-15T07:21:18.124Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408645 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L409, false for 'update' @ L409
+[2026-12-15T07:21:18.152Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408646 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L309, false for 'update' @ L309
+[2026-12-15T07:21:18.166Z]  @firebase/firestore: Firestore (12.11.0): GrpcConnection RPC 'Write' stream 0x6f408647 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L314, false for 'update' @ L314
+
+EXIT 0
+=== npm run test:admin ===
+
+> sua-hair@0.0.0 test:admin
+> firebase emulators:exec --project sua-hair-rules-test --only firestore "vitest run tests/firestore/adminBookings.test.ts tests/firestore/adminSlotClaims.test.ts tests/firestore/adminPhases.test.ts tests/firestore/clientImport.test.ts tests/firestore/bookingImport.test.ts"
+
+i  emulators: Starting emulators: firestore
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run tests/firestore/adminBookings.test.ts tests/firestore/adminSlotClaims.test.ts tests/firestore/adminPhases.test.ts tests/firestore/clientImport.test.ts tests/firestore/bookingImport.test.ts
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  5 passed (5)
+      Tests  88 passed (88)
+   Start at  07:21:24
+   Duration  56.87s (transform 378ms, setup 0ms, import 2.33s, tests 53.21s, environment 1ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+EXIT 0
+=== npm run test:functions ===
+
+> sua-hair@0.0.0 test:functions
+> firebase emulators:exec --project demo-sua-functions --only firestore,auth "vitest run tests/functions"
+
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-sua-functions", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run tests/functions
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  13 passed (13)
+      Tests  360 passed (360)
+   Start at  07:22:34
+   Duration  148.81s (transform 990ms, setup 0ms, import 17.46s, tests 127.69s, environment 2ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+EXIT 0
+=== npm run test:storage ===
+
+> sua-hair@0.0.0 test:storage
+> firebase emulators:exec --project sua-hair-rules-test --only storage "vitest run tests/storage"
+
+i  emulators: Starting emulators: storage
+i  Running script: vitest run tests/storage
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  07:25:12
+   Duration  1.64s (transform 45ms, setup 0ms, import 467ms, tests 841ms, environment 0ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  storage: Stopping Storage Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+EXIT 0
+=== npm run test:smoke ===
+
+> sua-hair@0.0.0 test:smoke
+> firebase emulators:exec --project sua-hair-rules-test --only firestore "vitest run tests/firestore/smoke.test.ts"
+
+i  emulators: Starting emulators: firestore
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: vitest run tests/firestore/smoke.test.ts
+
+ RUN  v4.1.10 C:/Users/Jason/Desktop/Coding/projects/sua-hair
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  07:25:23
+   Duration  7.98s (transform 390ms, setup 0ms, import 1.06s, tests 6.37s, environment 0ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+EXIT 0
