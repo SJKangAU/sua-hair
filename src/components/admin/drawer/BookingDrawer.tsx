@@ -203,7 +203,14 @@ const DrawerContent = ({
   const { appUser } = useAppUser();
   const isOwner = appUser?.role === "owner";
   // a client with an alert: a badge here, and a popup that must be acknowledged when the booking is opened
-  const clientAlerts = useClientAlerts(clientIdOfBookingRow(booking));
+  // Only listen where the rules let this person read the client's card (the owner, a stylist on their own
+  // booking, or one the owner has given access to): a denied live listener can crash the Firestore SDK
+  const access = appUser?.clientAccess;
+  const mayReadCard =
+    isOwner ||
+    (appUser?.role === "stylist" &&
+      (booking.stylistId === appUser.stylistId || access?.all === true || access?.stylistIds.includes(booking.stylistId) === true));
+  const clientAlerts = useClientAlerts(mayReadCard ? clientIdOfBookingRow(booking) : null);
   const [alertAcked, setAlertAcked] = useState(false);
   const { salonSettings, stylists: allStylists } = useSalonData();
   const stylistNameOf = (id: string) => allStylists.find((s) => s.id === id)?.name;
